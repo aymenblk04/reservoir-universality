@@ -1,0 +1,14 @@
+% Compiles extension.tex alone: cd report && pdflatex extension_standalone (twice)
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,graphicx}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/}}
+\newtheorem{proposition}{Proposition}[section]
+\begin{document}
+\appendix
+\setcounter{section}{2} % Appendix C
+\input{extension}
+\end{document}
