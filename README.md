@@ -35,6 +35,11 @@ $$x_t = p(z_t)\ x_{t-1} + q(z_t), \qquad \hat y_t = W^\top x_t + b$$
 
 The reference is a random linear reservoir, $x_t = A x_{t-1} + c z_t$.
 
+![A reservoir at work](figures/animations/reservoir_at_work.gif)
+
+*A trained SAS on a test series: the input (top), some of the neurons (middle),
+the prediction in blue on the true value in grey (bottom).*
+
 ## Results
 
 The error is the normalised mean squared error on a test series: 0 is a perfect
@@ -42,10 +47,9 @@ prediction, 1 is no better than a constant. A target is said to be learned when
 the error is at most 0.05. Each value is a geometric mean over 20 random
 reservoirs.
 
-![Test error against N on GARCH, NARMA10 and sin(3u)](figures/fig_regimes.png)
+![Overview of the results](figures/explained/01_overview.png)
 
-*Test error against N, for the random SAS (filled circles) and the linear
-reservoir (open circles). For sin(3u), the two curves coincide.*
+![Error against the size of the reservoir](figures/explained/02_error_against_size.png)
 
 | Target | Fading memory | Smallest N, SAS | Smallest N, linear | SAS error at N = 640 |
 |---|---|---|---|---|
@@ -66,13 +70,26 @@ reservoir (open circles). For sin(3u), the two curves coincide.*
 These observations hold for the reservoirs drawn here, with N ≤ 640 and 5000
 training steps.
 
-<img src="figures/fig_threshold.png" width="380" alt="Test error of the SAS, threshold on the input against threshold on the state">
+## Going further
 
-*Test error of the random SAS, threshold on the input (filled) or on the state
-(open).*
+Three experiments extend the report.
 
-All the figures, including those that are not in the report, are described in
-[`figures/`](figures/README.md).
+**Why is sin(3u) not learned?** (`e9`) The frequency of the target is the cause,
+and the random draw is the obstacle. For each frequency ω, the smallest error of
+any model with the same degrees can be computed exactly. The linear reservoir
+reaches it. The random SAS stays far above: at ω = 2, it gives 0.53 where 0.04
+is possible.
+
+![Predictions of sin(ωu) as the frequency grows](figures/animations/frequency.gif)
+
+**How should the matrices be drawn?** (`e10`) The best balance between memory and
+products of inputs depends on the target. No balance makes sin(3u) learnable.
+
+**Is there enough data?** (`e11`) Yes: with four times more training steps than
+in the report, the error decreases by at most 11%. The limit is the reservoir,
+not the estimation of the readout.
+
+**[All the figures and animations, explained one by one](figures/README.md)**
 
 ## Usage
 
@@ -81,8 +98,9 @@ pip install -r requirements.txt
 
 python -m pytest tests         # unit tests
 python run_all.py --quick      # reduced version, less than 2 minutes
-python run_all.py              # full version, about 20 minutes on 4 cores
+python run_all.py              # full version, about 25 minutes on 4 cores
 python run_all.py --only e2    # one experiment
+python run_all.py --gallery    # colour figures and animations only
 ```
 
 Tested with Python 3.10. Every draw has an explicit seed. The CSV files of the
@@ -102,6 +120,9 @@ to `report/`.
 | `e6` | What is the effect of the degrees of p and q? |
 | `e7` | Does a linear reservoir with the squared input learn GARCH? |
 | `e8` | Does a higher degree help on sin(3u)? |
+| `e9` | From which frequency does a random SAS stop learning sin(ωu)? |
+| `e10` | What is the effect of the split between the two matrices of p? |
+| `e11` | How does the error depend on the number of training steps? |
 
 ## Protocol
 
@@ -117,11 +138,11 @@ to `report/`.
 ## Layout
 
 ```
-src/            reservoirs, targets, ridge regression, statistics, figures
-experiments/    one file per experiment, e0 to e8
+src/            reservoirs, targets, ridge regression, statistics, theory, figures
+experiments/    one file per experiment, e0 to e11
 tests/          unit tests
 results/        CSV files of the full run
-figures/        all figures, PDF and PNG
+figures/        all figures and animations, with explanations
 report/         seminar report and generated LaTeX tables
 run_all.py      runs everything
 ```
