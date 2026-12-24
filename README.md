@@ -72,7 +72,8 @@ training steps.
 
 ## Going further
 
-Three experiments extend the report.
+Three experiments extend the report. They are written up, with the proof of the
+smallest possible error, in [`report/extension.pdf`](report/extension.pdf).
 
 **Why is sin(3u) not learned?** (`e9`) The frequency of the target is the cause,
 and the random draw is the obstacle. For each frequency ω, the smallest error of
@@ -101,6 +102,7 @@ python run_all.py --quick      # reduced version, less than 2 minutes
 python run_all.py              # full version, about 25 minutes on 4 cores
 python run_all.py --only e2    # one experiment
 python run_all.py --gallery    # colour figures and animations only
+python -m src.extension        # figures, table and numbers of the extension
 ```
 
 Tested with Python 3.10. Every draw has an explicit seed. The CSV files of the
@@ -143,7 +145,7 @@ experiments/    one file per experiment, e0 to e11
 tests/          unit tests
 results/        CSV files of the full run
 figures/        all figures and animations, with explanations
-report/         seminar report and generated LaTeX tables
+report/         seminar report, extension (PDF and LaTeX), generated tables
 run_all.py      runs everything
 ```
 
