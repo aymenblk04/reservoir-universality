@@ -1,0 +1,31 @@
+\begin{tabular}{llcccccc}
+\toprule
+target & model & FMP & $\alpha$ [95\% CI] & fit $N$ & $N^*(0.05)$ [95\% CI] & $\log_{10}$ NMSE \\
+\midrule
+SIN & SAS & yes & -0.00 [-0.00, -0.00] & 5--640 & $\infty$ [$\infty$, $\infty$] & 0.00 \\
+SIN & linear & yes & -0.00 [-0.00, -0.00] & 5--640 & $\infty$ [$\infty$, $\infty$] & 0.00 \\
+NARMA10 & SAS & yes & 0.86 [0.84, 0.88] & 5--640 & 320 [320, 320] & -1.92 \\
+NARMA10 & linear & yes & 1.00 [0.78, 1.06] & 5--20 & $\infty$ [$\infty$, $\infty$] & -0.84 \\
+GARCH & SAS & yes & 1.15 [1.13, 1.33] & 5--320 & 40 [40, 80] & -2.10 \\
+GARCH & linear & yes & -0.00 [-0.00, -0.00] & 5--640 & $\infty$ [$\infty$, $\infty$] & 0.01 \\
+BILIN & SAS & yes & 1.21 [1.19, 1.24] & 5--640 & 40 [40, 40] & -3.14 \\
+BILIN & linear & yes & 1.14 [1.08, 1.20] & 5--20 & $\infty$ [$\infty$, $\infty$] & -1.19 \\
+SETAR\_STATE & SAS & yes & 0.60 [0.54, 0.66] & 5--160 & 80 [80, 80] & -1.49 \\
+SETAR\_STATE & linear & yes & 0.86 [0.76, 0.98] & 5--20 & $\infty$ [$\infty$, $\infty$] & -0.97 \\
+AR1 & SAS & yes & 1.24 [1.19, 1.30] & 5--640 & 40 [40, 80] & -2.95 \\
+AR1 & linear & yes & 6.96 [6.72, 8.21] & 5--640 & 10 [10, 20] & -12.86 \\
+SIN & naive SAS & yes & 0.02 [0.02, 0.02] & 5--640 & $\infty$ [$\infty$, $\infty$] & -0.04 \\
+NARMA10 & naive SAS & yes & 0.02 [0.01, 0.02] & 5--640 & $\infty$ [$\infty$, $\infty$] & -0.21 \\
+GARCH & naive SAS & yes & 0.47 [0.45, 0.48] & 5--320 & $\infty$ [$\infty$, $\infty$] & -1.11 \\
+SETAR\_INPUT & SAS & no & 0.26 [0.25, 0.29] & 5--160 & $\infty$ [$\infty$, $\infty$] & -0.67 \\
+SETAR\_INPUT & linear & no & 0.06 [0.06, 0.06] & 5--640 & $\infty$ [$\infty$, $\infty$] & -0.36 \\
+ARFIMA\_0.1 & SAS & no (trunc.) & 1.41 [1.36, 1.72] & 5--320 & 20 [20, 20] & -3.03 \\
+ARFIMA\_0.1 & linear & no (trunc.) & 2.29 [2.17, 2.41] & 5--160 & 20 [20, 20] & -3.56 \\
+ARFIMA\_0.25 & SAS & no (trunc.) & 0.71 [0.66, 0.94] & 5--160 & 40 [20, 40] & -1.61 \\
+ARFIMA\_0.25 & linear & no (trunc.) & 1.08 [0.98, 1.22] & 5--160 & 40 [20, 40] & -1.99 \\
+ARFIMA\_0.4 & SAS & no (trunc.) & 0.41 [0.34, 0.49] & 5--40 & $\infty$ [$\infty$, $\infty$] & -0.64 \\
+ARFIMA\_0.4 & linear & no (trunc.) & 0.51 [0.42, 0.60] & 5--80 & $\infty$ [$\infty$, $\infty$] & -0.89 \\
+SIGN & SAS & no & 0.50 [0.45, 0.55] & 5--20 & $\infty$ [$\infty$, $\infty$] & -0.60 \\
+SIGN & linear & no & 0.50 [0.49, 0.51] & 5--20 & $\infty$ [$\infty$, $\infty$] & -0.60 \\
+\bottomrule
+\end{tabular}

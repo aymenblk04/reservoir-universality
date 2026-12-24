@@ -71,6 +71,9 @@ training steps.
 *Test error of the random SAS, threshold on the input (filled) or on the state
 (open).*
 
+All the figures, including those that are not in the report, are described in
+[`figures/`](figures/README.md).
+
 ## Usage
 
 ```bash
@@ -118,7 +121,8 @@ src/            reservoirs, targets, ridge regression, statistics, figures
 experiments/    one file per experiment, e0 to e8
 tests/          unit tests
 results/        CSV files of the full run
-report/         seminar report
+figures/        all figures, PDF and PNG
+report/         seminar report and generated LaTeX tables
 run_all.py      runs everything
 ```
 
