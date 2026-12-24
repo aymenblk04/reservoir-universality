@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+# reduced runs (run_all.py --quick)
+results/quick/
+figures/quick/
+report/quick/
