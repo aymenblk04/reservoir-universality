@@ -63,6 +63,9 @@ def make_reservoir(model, N, rng, n=1, allow_expansive=False):
         return LinearSqReservoir.random(N, rng)
     if model == "sas_multi":
         return SAS.random(N, rng, n=n)
+    if model.startswith("sas_p"):  # sas_p4q5: deg p = 4, deg q = 5
+        dp, dq = model.removeprefix("sas_p").split("q")
+        return SAS.random(N, rng, dp=int(dp), dq=int(dq))
     naive = model.startswith("sas_naive_")
     d = int(model.removeprefix("sas_naive_d" if naive else "sas_d"))
     return SAS.random(N, rng, dp=d, dq=max(d, 2), allow_expansive=allow_expansive, naive=naive)

@@ -108,6 +108,7 @@ TARGETS = {
     "ARFIMA_0.1": lambda z: arfima(z, 0.1), "ARFIMA_0.25": lambda z: arfima(z, 0.25),
     "ARFIMA_0.4": lambda z: arfima(z, 0.4), "E4": e4_target,
 }
+TARGETS.update({f"SINW_{w:g}": (lambda z, w=w: np.sin(w * lfilter([1.0], [1.0, -0.8], z))) for w in np.arange(1, 13) / 4})  # E9
 
 # FMP status w.r.t. the theorem (for the table)
 FMP = {"SIN1": "yes", "PROD": "yes", "SIN": "yes", "NARMA10": "yes", "GARCH": "yes", "BILIN": "yes", "AR1": "yes",

@@ -2,7 +2,7 @@
 import argparse
 import time
 
-from experiments import e0_esp, e1_exact, e2_universality, e3_limits, e4_input_dim, e5_least_squares, e6_degree, e7_linsq, e8_sin_degree
+from experiments import e0_esp, e1_exact, e2_universality, e3_limits, e4_input_dim, e5_least_squares, e6_degree, e7_linsq, e8_sin_degree, e9_frequency, e10_draw, e11_sample_size
 from src import report
 from src.config import FULL, QUICK
 
@@ -13,7 +13,8 @@ def main():
     ap.add_argument("--only", default="", help="comma list, e.g. e2,e3")
     a = ap.parse_args()
     cfg = QUICK if a.quick else FULL
-    exps = dict(e0=e0_esp, e1=e1_exact, e2=e2_universality, e3=e3_limits, e4=e4_input_dim, e5=e5_least_squares, e6=e6_degree, e7=e7_linsq, e8=e8_sin_degree)
+    exps = dict(e0=e0_esp, e1=e1_exact, e2=e2_universality, e3=e3_limits, e4=e4_input_dim, e5=e5_least_squares, e6=e6_degree, e7=e7_linsq, e8=e8_sin_degree,
+                e9=e9_frequency, e10=e10_draw, e11=e11_sample_size)
     for k, m in exps.items():
         if a.only and k not in a.only.split(","):
             continue

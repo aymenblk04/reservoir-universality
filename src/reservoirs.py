@@ -18,7 +18,7 @@ def smax(M):
 
 def smax_check(M):
     # independent estimate (ARPACK) used for the assertions
-    if min(M.shape) < 10:
+    if min(M.shape) < 10 or not M.any():  # ARPACK fails on the zero matrix
         return smax(M)
     return float(svds(M, k=1, return_singular_vectors=False)[0])
 
@@ -65,9 +65,9 @@ class SAS:
         self._Astack = np.ascontiguousarray(A.reshape(self.Kp * self.N, self.N))
 
     @classmethod
-    def random(cls, N, rng, n=1, dp=1, dq=2, rho=0.9, qnorm=0.5, allow_expansive=False, naive=False):
-        """Structured (default): A_0 = 0.8 O (O orthogonal), A_i = G_i / sigma_max(G_i) * 0.15/(Kp-1),
-        so sum_k sigma_max(A_k) = 0.95. naive=True: Gaussian A_k rescaled so the sum is `rho`."""
+    def random(cls, N, rng, n=1, dp=1, dq=2, rho=0.9, qnorm=0.5, allow_expansive=False, naive=False, share=0.15):
+        """Structured (default): A_0 = (0.95 - share) O (O orthogonal), A_i = G_i / sigma_max(G_i) * share/(Kp-1),
+        so sum_k sigma_max(A_k) = 0.95. Default share: 0.15, so A_0 = 0.8 O. naive=True: Gaussian A_k rescaled so the sum is `rho`."""
         if n == 1:
             fp, fq = (lambda z: poly_feats(z, dp)), (lambda z: poly_feats(z, dq))
             Kp, Kq = dp + 1, dq + 1
@@ -80,9 +80,9 @@ class SAS:
         else:
             rho = 0.95
             A = rng.standard_normal((Kp, N, N))
-            A[0] = 0.8 * haar_orthogonal(N, rng)
+            A[0] = round(0.95 - share, 12) * haar_orthogonal(N, rng)
             for i in range(1, Kp):
-                A[i] *= 0.15 / (Kp - 1) / smax(A[i])
+                A[i] *= share / (Kp - 1) / smax(A[i])
         B = rng.standard_normal((Kq, N))
         B *= qnorm / np.linalg.norm(B, axis=1).sum()
         s = cls(A, B, fp, fq)
