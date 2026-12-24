@@ -314,7 +314,7 @@ def macros(cfg, r, st, slope):
 
 
 # ---------------------------------------------------------------- E6 / E7
-BOUND = {2: 0.106, 3: 0.059, 5: 0.041}  # lower bounds on the SETAR_INPUT NMSE, k = max(dp, dq) (given theoretical values)
+BOUND = {2: 0.160, 3: 0.097, 5: 0.069}  # lower bounds on the SETAR_INPUT NMSE, k = max(dp, dq) (report, Appendix B.4)
 
 
 def tpt(df, col, **sel):
