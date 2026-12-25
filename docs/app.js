@@ -21,7 +21,7 @@ function config() {
 function labels() {
   const c = config();
   $("oOmega").textContent = c.omega.toFixed(2); $("oN").textContent = c.N; $("oSize").textContent = c.size.toFixed(2); $("oSplit").textContent = c.split.toFixed(2);
-  $("omegaRow").hidden = c.target !== "sine"; $("about").textContent = ABOUT[c.target]; document.body.classList.toggle("is-linear", c.model === "linear"); scene?.setColor(c.model === "linear" ? OCH : MAG);
+  $("omegaRow").hidden = $("waveBox").hidden = c.target !== "sine"; $("key").hidden = c.target === "sine"; $("about").textContent = ABOUT[c.target]; document.body.classList.toggle("is-linear", c.model === "linear"); scene?.setColor(c.model === "linear" ? OCH : MAG);
   form.querySelectorAll(".sas").forEach(e => { e.classList.toggle("off", c.model === "linear"); e.querySelectorAll("input").forEach(i => i.disabled = c.model === "linear"); });
 }
 function set(o) { // from a route: change some settings, keep the others at their defaults
@@ -71,7 +71,7 @@ function draw() {
     for (let q = 0; q < f.length; q++) f[q] = clamp(Math.abs(signal(coef[q], z[t + 1], S[t * k + from[q]])) / sim.top);
     scene?.setState(v, f); scene?.setStreams(Array.from({ length: 26 }, (_, i) => z[t + 1 + i] ?? null), past(sim.y, y), p && past(p, y), a);
   }
-  drawScope(t, a);
+  drawScope(t, a); drawWave(t, a);
 }
 function drawScope(t, a) {
   if (!W) return; const dpr = Math.min(devicePixelRatio || 1, 2); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (!sim) return;
@@ -79,6 +79,18 @@ function drawScope(t, a) {
   ctx.fillStyle = "#aab2c0"; for (let i = i0; i <= t; i++) { const h = sim.z[i] * 17; ctx.globalAlpha = 0.35 + 0.65 * clamp(1 - (t - i) / 60); ctx.fillRect(X(i) - 0.75, 30 - Math.max(h, 0), 1.5, Math.max(1, Math.abs(h))); } ctx.globalAlpha = 1;
   const line = (s, c, w, glow) => { ctx.beginPath(); for (let i = i0; i <= t; i++) ctx.lineTo(X(i), Y(s[i])); ctx.lineTo(x1, Y(s[t] * (1 - a) + s[t + 1] * a)); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.shadowColor = c; ctx.shadowBlur = glow; ctx.stroke(); ctx.shadowBlur = 0; };
   line(sim.y, TRUE, 5, 0); const p = sim.pLive || sim.p; if (p) { line(p, on, 1.6, 9); ctx.beginPath(); ctx.arc(x1, Y(p[t] * (1 - a) + p[t + 1] * a), 3.5, 0, 7); ctx.fillStyle = "#fff"; ctx.shadowColor = on; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0; }
+}
+
+const wave = $("wave"), wx = wave.getContext("2d");
+function drawWave(t, a) { // sine only: the target as a function of u, and the predictions
+  if (spec?.target !== "sine") return; const w = wave.clientWidth, h = wave.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2); if (!w) return;
+  if (wave.width !== Math.round(w * dpr) || wave.height !== Math.round(h * dpr)) { wave.width = Math.round(w * dpr); wave.height = Math.round(h * dpr); }
+  wx.setTransform(dpr, 0, 0, dpr, 0, 0); wx.clearRect(0, 0, w, h); const X = u => (u + 3.6) / 7.2 * w, Y = v => (h - 18) / 2 - clamp(v, -1.35, 1.35) * (h - 18) / 2.75;
+  wx.strokeStyle = GRID; wx.lineWidth = 1; wx.beginPath(); wx.moveTo(0, Y(0)); wx.lineTo(w, Y(0)); wx.stroke(); wx.fillStyle = MUTE; wx.font = "12px 'Geist Mono', monospace"; wx.textAlign = "center"; for (const u of [-3, 0, 3]) wx.fillText(u === 0 ? "u = 0" : String(u), X(u), h - 2);
+  if (!sim?.u) return; const p = sim.pLive || sim.p;
+  wx.strokeStyle = INK; wx.lineWidth = 1.6; wx.globalAlpha = 0.85; wx.beginPath(); for (let x = 0; x <= w; x += 1.5) wx.lineTo(x, Y(Math.sin(spec.omega * (x / w * 7.2 - 3.6)))); wx.stroke();
+  if (!p) { wx.globalAlpha = 1; return; } const on = spec.model === "linear" ? OCH : MAG; wx.fillStyle = on; wx.globalAlpha = 0.6; for (let i = 0; i < STEPS; i++) { wx.beginPath(); wx.arc(X(sim.u[i]), Y(p[i]), 1.7, 0, 7); wx.fill(); }
+  wx.globalAlpha = 1; const u = sim.u[t], v = p[t]; wx.strokeStyle = on; wx.beginPath(); wx.moveTo(X(u), Y(Math.sin(spec.omega * u))); wx.lineTo(X(u), Y(v)); wx.stroke(); wx.fillStyle = "#fff"; wx.shadowColor = on; wx.shadowBlur = 14; wx.beginPath(); wx.arc(X(u), Y(v), 3.6, 0, 7); wx.fill(); wx.shadowBlur = 0; // the current step
 }
 
 // ------------------------------------------------------------------ disturbing a neuron: the echo state property
@@ -156,7 +168,7 @@ for (const [k, n] of Object.entries(NAMES)) { const b = document.createElement("
 // ------------------------------------------------------------------ routes
 const ROUTES = [
   ["See what a linear network misses", "Volatility rises after a large input, whatever its sign. A linear network answers with a constant. A state-affine one multiplies its state by the input, and follows.", [["Linear", { target: "garch", model: "linear" }], ["State-affine", { target: "garch" }]]],
-  ["Oscillate too fast", "Same network, same data. Only the frequency of the target changes. Look at the dashed line on the learning curve: a network of this kind could do much better, but not one drawn at random.", [["ω = 0.5", { target: "sine", omega: 0.5 }], ["ω = 1.5", { target: "sine", omega: 1.5 }], ["ω = 3", { target: "sine", omega: 3 }]]],
+  ["Oscillate too fast", "Same network, same data. Only the frequency of the target changes. The points show what the network answers: they follow the first wave, then collapse to zero. Look at the dashed line on the learning curve: a network of this kind could do much better, but not one drawn at random.", [["ω = 0.5", { target: "sine", omega: 0.5 }], ["ω = 1.5", { target: "sine", omega: 1.5 }], ["ω = 3", { target: "sine", omega: 3 }]]],
   ["Disturb the network", "Click a neuron to push it and its neighbours. The prediction goes wrong, then recovers: the network forgets everything but its input. With a gain above 1, nothing guarantees it: at 1.05, the state of this linear network explodes.", [["Gain 0.9", { model: "linear", size: 0.9 }], ["Gain 1.05", { model: "linear", size: 1.05 }]]],
   ["Lose the memory", "A₀ carries the past, A₁ multiplies it by the input. Give all the gain to A₁ and the past fades at once. Give it nothing and the network cannot multiply two inputs.", [["All to A₁", { split: 0.95 }], ["Nothing to A₁", { split: 0 }], ["The balance", {}]]],
   ["Cross a jump", "Two almost identical rules. In one, the sign of the past decides; in the other, the sign of the input, which makes the series jump. Only the first one is learned.", [["No jump", { target: "state" }], ["A jump", { target: "input" }]]],

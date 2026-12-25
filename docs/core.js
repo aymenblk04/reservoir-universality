@@ -93,6 +93,7 @@ function states(res, z, x0) { // (T, N + 1), the last column is the bias
 }
 
 // ---------------------------------------------------------------- targets (src/targets.py)
+const autoregression = z => { let u = 0; return z.map(v => (u = 0.8 * u + v)); };
 const TARGETS = {
   garch(z) { let y = 0.1 / 0.15; return z.map(v => (y = 0.1 + (0.15 * v * v + 0.8) * y)); },
   narma10(z) {
@@ -107,7 +108,7 @@ const TARGETS = {
   },
   state(z) { let y = 0; return z.map(v => (y = (y > 0 ? 0.8 : -0.5) * y + v)); },
   input(z) { let y = 0; return z.map(v => (y = (v > 0 ? 0.8 : -0.5) * y + v)); },
-  sine(z, w) { let u = 0; return z.map(v => Math.sin(w * (u = 0.8 * u + v))); },
+  sine(z, w) { return autoregression(z).map(u => Math.sin(w * u)); },
 };
 function series(target, omega, T, g) {
   for (;;) { const z = Float64Array.from({ length: T }, () => 2 * g.u() - 1), y = TARGETS[target](z, omega); if (y) return { z, y }; }
@@ -177,7 +178,7 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
     if (m.type === "run") {
       const id = ++job;
       for (const e of experiment(m.config)) {
-        if (e.type === "ready") { cur = { ...e, live: Float64Array.from(e.Xte.subarray(0, WINDOW * e.n)) }; postMessage({ type: "ready", id: m.id, z: e.te.z.slice(0, WINDOW), y: e.te.y.slice(0, WINDOW), S: shownStates(e.Xte), k: Math.min(SHOWN, e.n - 1), bound: e.bound, threads: threads(e.res) }); }
+        if (e.type === "ready") { cur = { ...e, live: Float64Array.from(e.Xte.subarray(0, WINDOW * e.n)) }; postMessage({ type: "ready", id: m.id, z: e.te.z.slice(0, WINDOW), y: e.te.y.slice(0, WINDOW), S: shownStates(e.Xte), k: Math.min(SHOWN, e.n - 1), bound: e.bound, threads: threads(e.res), u: m.config.target === "sine" ? autoregression(e.te.all).slice(WASH, WASH + WINDOW) : null }); }
         else if (e.type === "fit") { cur.W = e.W; postMessage({ type: "fit", id: m.id, T: e.T, lambda: e.lambda, train: e.train, test: e.test, W: e.W, p: predict(cur.Xte, e.W, cur.n, 0, WINDOW) }); }
         else postMessage({ type: "diverged", id: m.id });
         await new Promise(r => setTimeout(r)); if (id !== job) return; // a newer run has started

@@ -60,7 +60,8 @@
   <div class="side readout">
     <div aria-live="polite" class="err"><h2>Error on new data</h2><output id="err">…</output><p id="verdict">drawing the network</p></div>
     <div class="learning"><h2>Error as it reads more data</h2><svg id="curve" role="img" aria-label="Error against the number of training steps"></svg></div>
-    <div class="key"><h2>Reading the sphere</h2>
+    <div class="wave" id="waveBox" hidden><h2>Prediction against u</h2><canvas id="wave" role="img" aria-label="The target sin(ωu) as a curve, and the predictions of the network as points"></canvas><p>White: the target sin(ωu). Points: what the network answers.</p></div>
+    <div class="key" id="key"><h2>Reading the sphere</h2>
       <ul><li><i class="k1"></i>Light of a neuron: its state now</li><li><i class="k2"></i>Size: its weight in the prediction</li><li><i class="k3"></i>Thread: a strong connection, lit by the signal it carries</li></ul></div>
   </div>
 
