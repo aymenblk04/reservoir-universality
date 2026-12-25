@@ -1,5 +1,6 @@
 import { createScene } from "./scene.js";
-const $ = id => document.getElementById(id), INK = "#eceef2", MUTE = "#858d9c", GRID = "#262b34", BG = "#060709", TRUE = "#59616f", MAG = "#ff8a4c", OCH = "#74c0f5"; // MAG: state-affine, OCH: linear
+import { C, initDesign, onDesign } from "./theme.js";
+const $ = id => document.getElementById(id);
 const SIZES = [5, 10, 20, 40, 80, 160, 320], STEPS = 400, still = matchMedia("(prefers-reduced-motion: reduce)").matches, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const NAMES = { garch: "GARCH", narma10: "NARMA10", state: "Threshold on the state", input: "Threshold on the input", sine: "Sine" };
 const ABOUT = {
@@ -21,7 +22,7 @@ function config() {
 function labels() {
   const c = config();
   $("oOmega").textContent = c.omega.toFixed(2); $("oN").textContent = c.N; $("oSize").textContent = c.size.toFixed(2); $("oSplit").textContent = c.split.toFixed(2);
-  $("omegaRow").hidden = $("waveBox").hidden = c.target !== "sine"; $("key").hidden = c.target === "sine"; $("about").textContent = ABOUT[c.target]; document.body.classList.toggle("is-linear", c.model === "linear"); scene?.setColor(c.model === "linear" ? OCH : MAG);
+  $("omegaRow").hidden = $("waveBox").hidden = c.target !== "sine"; $("key").hidden = c.target === "sine"; $("about").textContent = ABOUT[c.target]; document.body.classList.toggle("is-linear", c.model === "linear"); scene?.setColor(c.model === "linear" ? C.linear : C.sas);
   form.querySelectorAll(".sas").forEach(e => { e.classList.toggle("off", c.model === "linear"); e.querySelectorAll("input").forEach(i => i.disabled = c.model === "linear"); });
 }
 function set(o) { // from a route: change some settings, keep the others at their defaults
@@ -55,7 +56,7 @@ worker.onmessage = ({ data: m }) => {
 const signal = (coef, z, x) => { let s = 0, zk = 1; for (const c of coef) { s += zk * c; zk *= z; } return s * x; };
 function apply(f) {
   shown.push(f); sim.p = f.p; sim.pLive = null; sim.W = f.W; $("err").textContent = fmtE(f.test);
-  const share = Array.from(sim.sd, (s, i) => Math.abs(f.W[i]) * s), top = Math.max(...share) || 1; scene?.setReadout(share.map(v => v / top));
+  const share = Array.from(sim.sd, (s, i) => Math.abs(f.W[i]) * s), top = Math.max(...share) || 1; sim.share = share.map(v => v / top); scene?.setReadout(sim.share);
   const last = f.T >= 5000, ok = f.test <= 0.05;
   $("verdict").textContent = !last ? `after ${f.T.toLocaleString("en")} steps` : ok ? "learned: below 0.05" : f.test > 0.95 ? "no better than a constant" : "not learned: above 0.05";
   drawCurve(); if (still || paused) draw();
@@ -75,10 +76,10 @@ function draw() {
 }
 function drawScope(t, a) {
   if (!W) return; const dpr = Math.min(devicePixelRatio || 1, 2); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (!sim) return;
-  const dx = W < 500 ? 5 : 8, n = Math.ceil(W / dx) + 2, x1 = W - 26, X = i => x1 - (t + a - i) * dx, i0 = Math.max(0, t - n), on = spec.model === "linear" ? OCH : MAG, Y = v => 160 - clamp((v - sim.yl) / (sim.yh - sim.yl), -0.06, 1.06) * 82;
-  ctx.fillStyle = "#aab2c0"; for (let i = i0; i <= t; i++) { const h = sim.z[i] * 17; ctx.globalAlpha = 0.35 + 0.65 * clamp(1 - (t - i) / 60); ctx.fillRect(X(i) - 0.75, 30 - Math.max(h, 0), 1.5, Math.max(1, Math.abs(h))); } ctx.globalAlpha = 1;
-  const line = (s, c, w, glow) => { ctx.beginPath(); for (let i = i0; i <= t; i++) ctx.lineTo(X(i), Y(s[i])); ctx.lineTo(x1, Y(s[t] * (1 - a) + s[t + 1] * a)); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.shadowColor = c; ctx.shadowBlur = glow; ctx.stroke(); ctx.shadowBlur = 0; };
-  line(sim.y, TRUE, 5, 0); const p = sim.pLive || sim.p; if (p) { line(p, on, 1.6, 9); ctx.beginPath(); ctx.arc(x1, Y(p[t] * (1 - a) + p[t + 1] * a), 3.5, 0, 7); ctx.fillStyle = "#fff"; ctx.shadowColor = on; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0; }
+  const dx = W < 500 ? 5 : 8, n = Math.ceil(W / dx) + 2, x1 = W - 26, X = i => x1 - (t + a - i) * dx, i0 = Math.max(0, t - n), on = spec.model === "linear" ? C.linear : C.sas, Y = v => 160 - clamp((v - sim.yl) / (sim.yh - sim.yl), -0.06, 1.06) * 82;
+  ctx.fillStyle = C.mute; for (let i = i0; i <= t; i++) { const h = sim.z[i] * 17; ctx.globalAlpha = 0.35 + 0.65 * clamp(1 - (t - i) / 60); ctx.fillRect(X(i) - 0.75, 30 - Math.max(h, 0), 1.5, Math.max(1, Math.abs(h))); } ctx.globalAlpha = 1;
+  const line = (s, c, w, glow) => { ctx.beginPath(); for (let i = i0; i <= t; i++) ctx.lineTo(X(i), Y(s[i])); ctx.lineTo(x1, Y(s[t] * (1 - a) + s[t + 1] * a)); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.shadowColor = c; ctx.shadowBlur = C.light ? 0 : glow; ctx.stroke(); ctx.shadowBlur = 0; };
+  line(sim.y, C.truth, 5, 0); const p = sim.pLive || sim.p; if (p) { line(p, on, 1.6, 9); ctx.beginPath(); ctx.arc(x1, Y(p[t] * (1 - a) + p[t + 1] * a), 3.5, 0, 7); ctx.fillStyle = C.light ? on : "#fff"; ctx.shadowColor = on; ctx.shadowBlur = C.light ? 0 : 16; ctx.fill(); ctx.shadowBlur = 0; }
 }
 
 const wave = $("wave"), wx = wave.getContext("2d");
@@ -86,11 +87,11 @@ function drawWave(t, a) { // sine only: the target as a function of u, and the p
   if (spec?.target !== "sine") return; const w = wave.clientWidth, h = wave.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2); if (!w) return;
   if (wave.width !== Math.round(w * dpr) || wave.height !== Math.round(h * dpr)) { wave.width = Math.round(w * dpr); wave.height = Math.round(h * dpr); }
   wx.setTransform(dpr, 0, 0, dpr, 0, 0); wx.clearRect(0, 0, w, h); const X = u => (u + 3.6) / 7.2 * w, Y = v => (h - 18) / 2 - clamp(v, -1.35, 1.35) * (h - 18) / 2.75;
-  wx.strokeStyle = GRID; wx.lineWidth = 1; wx.beginPath(); wx.moveTo(0, Y(0)); wx.lineTo(w, Y(0)); wx.stroke(); wx.fillStyle = MUTE; wx.font = "12px 'Geist Mono', monospace"; wx.textAlign = "center"; for (const u of [-3, 0, 3]) wx.fillText(u === 0 ? "u = 0" : String(u), X(u), h - 2);
+  wx.strokeStyle = C.grid; wx.lineWidth = 1; wx.beginPath(); wx.moveTo(0, Y(0)); wx.lineTo(w, Y(0)); wx.stroke(); wx.fillStyle = C.mute; wx.font = "12px 'Geist Mono', monospace"; wx.textAlign = "center"; for (const u of [-3, 0, 3]) wx.fillText(u === 0 ? "u = 0" : String(u), X(u), h - 2);
   if (!sim?.u) return; const p = sim.pLive || sim.p;
-  wx.strokeStyle = INK; wx.lineWidth = 1.6; wx.globalAlpha = 0.85; wx.beginPath(); for (let x = 0; x <= w; x += 1.5) wx.lineTo(x, Y(Math.sin(spec.omega * (x / w * 7.2 - 3.6)))); wx.stroke();
-  if (!p) { wx.globalAlpha = 1; return; } const on = spec.model === "linear" ? OCH : MAG; wx.fillStyle = on; wx.globalAlpha = 0.6; for (let i = 0; i < STEPS; i++) { wx.beginPath(); wx.arc(X(sim.u[i]), Y(p[i]), 1.7, 0, 7); wx.fill(); }
-  wx.globalAlpha = 1; const u = sim.u[t], v = p[t]; wx.strokeStyle = on; wx.beginPath(); wx.moveTo(X(u), Y(Math.sin(spec.omega * u))); wx.lineTo(X(u), Y(v)); wx.stroke(); wx.fillStyle = "#fff"; wx.shadowColor = on; wx.shadowBlur = 14; wx.beginPath(); wx.arc(X(u), Y(v), 3.6, 0, 7); wx.fill(); wx.shadowBlur = 0; // the current step
+  wx.strokeStyle = C.ink; wx.lineWidth = 1.6; wx.globalAlpha = 0.85; wx.beginPath(); for (let x = 0; x <= w; x += 1.5) wx.lineTo(x, Y(Math.sin(spec.omega * (x / w * 7.2 - 3.6)))); wx.stroke();
+  if (!p) { wx.globalAlpha = 1; return; } const on = spec.model === "linear" ? C.linear : C.sas; wx.fillStyle = on; wx.globalAlpha = 0.6; for (let i = 0; i < STEPS; i++) { wx.beginPath(); wx.arc(X(sim.u[i]), Y(p[i]), 1.7, 0, 7); wx.fill(); }
+  wx.globalAlpha = 1; const u = sim.u[t], v = p[t]; wx.strokeStyle = on; wx.beginPath(); wx.moveTo(X(u), Y(Math.sin(spec.omega * u))); wx.lineTo(X(u), Y(v)); wx.stroke(); wx.fillStyle = C.light ? on : "#fff"; wx.shadowColor = on; wx.shadowBlur = C.light ? 0 : 14; wx.beginPath(); wx.arc(X(u), Y(v), 3.6, 0, 7); wx.fill(); wx.shadowBlur = 0; // the current step
 }
 
 // ------------------------------------------------------------------ disturbing a neuron: the echo state property
@@ -118,31 +119,30 @@ function frame(now) {
 }
 new IntersectionObserver(e => { visible = e.some(v => v.isIntersecting); }).observe(document.querySelector(".station"));
 function toggle() { paused = !paused; $("pause").textContent = paused ? "Play" : "Pause"; $("pause").setAttribute("aria-pressed", paused); }
-new ResizeObserver(() => { const b = scope.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); W = b.width; H = b.height; scope.width = W * dpr; scope.height = H * dpr; scene?.resize(); draw(); drawCurve(); charts(); }).observe(document.querySelector(".station"));
 
 // ------------------------------------------------------------------ charts (SVG)
 const LOG = Math.log10;
 function chart(svg, { x0, x1, y0, y1, xt, yt, xl, logx = true, xf = v => v.toLocaleString("en"), series, words, m = [22, 12, 40, 48] }) {
   const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
   const lx = logx ? LOG : v => v, X = v => m[3] + (lx(v) - lx(x0)) / (lx(x1) - lx(x0)) * (w - m[1] - m[3]), Y = v => m[0] + (LOG(y1) - LOG(Math.max(y0, Math.min(y1, v)))) / (LOG(y1) - LOG(y0)) * (h - m[0] - m[2]);
-  let s = `<rect x="${m[3]}" y="${Y(0.05)}" width="${w - m[1] - m[3]}" height="${h - m[2] - Y(0.05)}" fill="#ffffff" fill-opacity=".045"/>`;
-  for (const v of yt) s += `<line x1="${m[3]}" x2="${w - m[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="${INK}" stroke-opacity="${v === 1 ? .5 : .1}" ${v === 1 ? 'stroke-dasharray="5 4"' : ""}/><text x="${m[3] - 8}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
-  for (const v of xt) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${h - m[2]}" y2="${h - m[2] + 5}" stroke="${INK}"/><text x="${X(v)}" y="${h - m[2] + 20}" text-anchor="middle">${xf(v)}</text>`;
-  s += `<line x1="${m[3]}" x2="${w - m[1]}" y1="${h - m[2]}" y2="${h - m[2]}" stroke="${INK}"/><text x="${w - m[1]}" y="${h - 3}" text-anchor="end">${xl}</text>`;
+  let s = `<rect x="${m[3]}" y="${Y(0.05)}" width="${w - m[1] - m[3]}" height="${h - m[2] - Y(0.05)}" fill="${C.ink}" fill-opacity=".05"/>`;
+  for (const v of yt) s += `<line x1="${m[3]}" x2="${w - m[1]}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.ink}" stroke-opacity="${v === 1 ? .5 : .1}" ${v === 1 ? 'stroke-dasharray="5 4"' : ""}/><text x="${m[3] - 8}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
+  for (const v of xt) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${h - m[2]}" y2="${h - m[2] + 5}" stroke="${C.ink}"/><text x="${X(v)}" y="${h - m[2] + 20}" text-anchor="middle">${xf(v)}</text>`;
+  s += `<line x1="${m[3]}" x2="${w - m[1]}" y1="${h - m[2]}" y2="${h - m[2]}" stroke="${C.ink}"/><text x="${w - m[1]}" y="${h - 3}" text-anchor="end">${xl}</text>`;
   if (words) s += `<text x="${w - m[1] - 6}" y="${Y(1) - 10}" text-anchor="end">no better than a constant</text><text x="${w - m[1] - 6}" y="${h - m[2] - 8}" text-anchor="end">learned: below 0.05</text>`;
   for (const q of series) {
     const P = q.d.map(v => `${X(v[0]).toFixed(1)},${Y(v[1]).toFixed(1)}`);
     if (q.d[0]?.length > 3) s += `<polygon points="${q.d.map(v => `${X(v[0])},${Y(v[3])}`).concat([...q.d].reverse().map(v => `${X(v[0])},${Y(v[2])}`)).join(" ")}" fill="${q.c}" opacity=".2"/>`;
     s += `<polyline points="${P.join(" ")}" fill="none" stroke="${q.c}" stroke-width="${q.w || 2.2}" ${q.dash ? 'stroke-dasharray="7 5"' : ""} stroke-linejoin="round"/>`;
-    if (!q.dash && !q.plain) s += q.d.map((v, i) => `<circle cx="${X(v[0])}" cy="${Y(v[1])}" r="${q.r || 4.2}" fill="${q.hollow ? BG : q.c}" stroke="${q.c}" stroke-width="2"><title>${q.name}, ${xf(v[0])}: error ${fmtE(v[1])}</title></circle>`).join("");
+    if (!q.dash && !q.plain) s += q.d.map((v, i) => `<circle cx="${X(v[0])}" cy="${Y(v[1])}" r="${q.r || 4.2}" fill="${q.hollow ? C.bg : q.c}" stroke="${q.c}" stroke-width="2"><title>${q.name}, ${xf(v[0])}: error ${fmtE(v[1])}</title></circle>`).join("");
     if (q.label && q.d.length) { const v = q.d[q.at ?? q.d.length - 1]; s += `<text class="b" x="${X(v[0]) + (q.lx ?? 0)}" y="${Y(v[1]) + (q.ly ?? -11)}" text-anchor="${q.anchor || "end"}" style="fill:${q.c}">${q.label}</text>`; }
   }
   svg.innerHTML = s;
 }
 function drawCurve() {
-  const c = spec || config(), col = c.model === "linear" ? OCH : MAG, b = sim?.bound, d = shown.map(f => [f.T, Math.max(f.test, 0.0011)]), tr = shown.map(f => [f.T, Math.max(f.train, 0.0011)]), out = [];
-  if (b != null) out.push({ d: [[20, Math.max(b, 0.0011)], [5000, Math.max(b, 0.0011)]], c: INK, dash: true, w: 1.6, label: b < 0.0011 ? "best possible: below 0.001" : "best possible for this network", at: 0, lx: 6, ly: b > 0.5 ? 17 : -7, anchor: "start" });
-  if (tr.length) out.push({ d: tr, c: MUTE, plain: true, w: 1.4, label: d.length > 2 && tr.at(-1)[1] / d.at(-1)[1] < 0.75 ? "training" : "", ly: 18 });
+  const c = spec || config(), col = c.model === "linear" ? C.linear : C.sas, b = sim?.bound, d = shown.map(f => [f.T, Math.max(f.test, 0.0011)]), tr = shown.map(f => [f.T, Math.max(f.train, 0.0011)]), out = [];
+  if (b != null) out.push({ d: [[20, Math.max(b, 0.0011)], [5000, Math.max(b, 0.0011)]], c: C.ink, dash: true, w: 1.6, label: b < 0.0011 ? "best possible: below 0.001" : $("curve").clientWidth < 250 ? "best possible" : "best possible for this network", at: 0, lx: 6, ly: b > 0.5 ? 17 : -7, anchor: "start" });
+  if (tr.length) out.push({ d: tr, c: C.mute, plain: true, w: 1.4, label: d.length > 2 && tr.at(-1)[1] / d.at(-1)[1] < 0.75 ? "training" : "", ly: 18 });
   out.push({ d, c: col, r: 3, name: "steps", label: d.length ? "new data" : "" });
   chart($("curve"), { x0: 20, x1: 5000, y0: 0.001, y1: 2.2, xt: [20, 100, 500, 5000], yt: [0.001, 0.01, 0.05, 1], xl: "training steps", series: out, m: [14, 8, 40, 46] });
 }
@@ -157,10 +157,10 @@ const CAP = {
 function charts() {
   if (!results) return; const r = results.size[tab], same = tab === "sine";
   chart($("chartSize"), { x0: 5, x1: 640, y0: 0.004, y1: 2.2, xt: [5, 20, 80, 320], yt: [0.01, 0.05, 0.1, 1], xl: "number of neurons", words: true, series: [
-    { d: r.linear, c: OCH, hollow: true, name: "Linear", label: "linear", ly: tab === "garch" || same ? 22 : -12, at: tab === "garch" || same ? 1 : 7 }, { d: r.sas, c: MAG, name: "State-affine", label: "state-affine", at: same ? 5 : 7, ly: same ? 22 : tab === "garch" || tab === "state" ? -12 : 24 }] });
+    { d: r.linear, c: C.linear, hollow: true, name: "Linear", label: "linear", ly: tab === "garch" || same ? 22 : -12, at: tab === "garch" || same ? 1 : 7 }, { d: r.sas, c: C.sas, name: "State-affine", label: "state-affine", at: same ? 5 : 7, ly: same ? 22 : tab === "garch" || tab === "state" ? -12 : 24 }] });
   const f = results.frequency; chart($("chartFreq"), { x0: 0.5, x1: 3, y0: 0.001, y1: 2.2, xt: [0.5, 1, 1.5, 2, 2.5, 3], yt: [0.001, 0.01, 0.05, 0.1, 1], xl: "frequency ω", logx: false, xf: v => String(v), words: true, series: [
-    { d: results.limit.linear, c: OCH, dash: true, w: 1.6 }, { d: results.limit.sas.filter(v => v[1] >= 0.001), c: MAG, dash: true, w: 1.8, label: "limit, state-affine", at: 26, lx: 10, ly: 14, anchor: "start" },
-    { d: f.linear, c: OCH, hollow: true, name: "Linear, ω", label: "linear", at: 1, lx: -10, ly: -4 }, { d: f.sas, c: MAG, name: "State-affine, ω", label: "state-affine", at: 2, lx: 12, ly: 14, anchor: "start" }] });
+    { d: results.limit.linear, c: C.linear, dash: true, w: 1.6 }, { d: results.limit.sas.filter(v => v[1] >= 0.001), c: C.sas, dash: true, w: 1.8, label: "limit, state-affine", at: 26, lx: 10, ly: 14, anchor: "start" },
+    { d: f.linear, c: C.linear, hollow: true, name: "Linear, ω", label: "linear", at: 1, lx: -10, ly: -4 }, { d: f.sas, c: C.sas, name: "State-affine, ω", label: "state-affine", at: 2, lx: 12, ly: 14, anchor: "start" }] });
   $("capSize").textContent = CAP[tab];
 }
 for (const [k, n] of Object.entries(NAMES)) { const b = document.createElement("button"); b.type = "button"; b.textContent = k === "sine" ? "Sine, ω = 3" : n; b.setAttribute("aria-pressed", k === tab); b.onclick = () => { tab = k; [...$("sizeTabs").children].forEach(e => e.setAttribute("aria-pressed", e === b)); charts(); }; $("sizeTabs").append(b); }
@@ -178,7 +178,10 @@ for (const [h, p, go] of ROUTES) { const li = document.createElement("li"); li.i
 form.addEventListener("input", ev => { if (ev.target.name === "model") $("size").value = ev.target.value === "linear" ? 0.9 : 0.95; $("hint").textContent = "Drag to turn, click a neuron to disturb it"; start(); });
 form.addEventListener("submit", ev => ev.preventDefault());
 $("redraw").onclick = () => { seed++; start(); };
-$("replay").onclick = () => { if (!sim || !shown.length) return; queue = [...shown, ...queue]; shown = []; sim.p = sim.pLive = null; scene?.setReadout(null); lastFit = performance.now(); drawCurve(); };
+$("replay").onclick = () => { if (!sim || !shown.length) return; queue = [...shown, ...queue]; shown = []; sim.p = sim.pLive = null; sim.share = null; scene?.setReadout(null); lastFit = performance.now(); drawCurve(); };
 $("pause").onclick = toggle; if (paused) $("pause").textContent = "Play";
 fetch("results.json").then(r => r.json()).then(j => { results = j; charts(); });
-start(); requestAnimationFrame(frame);
+function resize() { const b = scope.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); W = b.width; H = b.height; scope.width = W * dpr; scope.height = H * dpr; scene?.resize(); draw(); drawCurve(); charts(); }
+new ResizeObserver(resize).observe(document.querySelector(".station")); new ResizeObserver(resize).observe(scope);
+onDesign(() => { scene?.setDesign(C); if (sim) { scene?.setNetwork(sim); if (sim.share) scene?.setReadout(sim.share); } labels(); resize(); });
+initDesign(); start(); requestAnimationFrame(frame);

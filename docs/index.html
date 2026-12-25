@@ -12,12 +12,13 @@
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-design="orbit">
 <main>
 <section class="station" aria-label="Interactive reservoir">
   <header class="bar">
     <strong>Reservoir</strong>
-    <nav><a href="#routes-title">Experiments</a><a href="#results-title">Results</a><a href="#model-title">Model</a><a href="https://github.com/aymenblk04/reservoir-universality/blob/main/report/report.pdf">Report</a><a href="https://github.com/aymenblk04/reservoir-universality">Code</a></nav>
+    <div class="designs" role="group" aria-label="Design of the page"><span>Design</span></div>
+    <nav><a href="guide.html">Guide</a><a href="#routes-title">Experiments</a><a href="#results-title">Results</a><a href="#model-title">Model</a><a href="https://github.com/aymenblk04/reservoir-universality">Code</a></nav>
   </header>
 
   <form class="side controls" id="controls">
@@ -49,10 +50,10 @@
   </form>
 
   <div class="stage">
-    <canvas id="scene" role="img" aria-label="The network as a sphere of neurons. Their light shows their state, the threads are their strongest connections."></canvas>
+    <canvas id="scene" role="img" aria-label="The network in 3D. The neurons show their state, the threads are their strongest connections."></canvas>
     <div class="intro">
       <h1>Can a random network learn?</h1>
-      <p>These connections are drawn at random and never trained. Only the reading of the neurons is.</p>
+      <p>These connections are drawn at random and never trained. Only the reading of the neurons is. <a href="guide.html">New here? Start with the guide</a></p>
     </div>
     <p class="hint" id="hint">Drag to turn, click a neuron to disturb it</p>
   </div>
@@ -60,9 +61,9 @@
   <div class="side readout">
     <div aria-live="polite" class="err"><h2>Error on new data</h2><output id="err">…</output><p id="verdict">drawing the network</p></div>
     <div class="learning"><h2>Error as it reads more data</h2><svg id="curve" role="img" aria-label="Error against the number of training steps"></svg></div>
-    <div class="wave" id="waveBox" hidden><h2>Prediction against u</h2><canvas id="wave" role="img" aria-label="The target sin(ωu) as a curve, and the predictions of the network as points"></canvas><p>White: the target sin(ωu). Points: what the network answers.</p></div>
-    <div class="key" id="key"><h2>Reading the sphere</h2>
-      <ul><li><i class="k1"></i>Light of a neuron: its state now</li><li><i class="k2"></i>Size: its weight in the prediction</li><li><i class="k3"></i>Thread: a strong connection, lit by the signal it carries</li></ul></div>
+    <div class="wave" id="waveBox" hidden><h2>Prediction against u</h2><canvas id="wave" role="img" aria-label="The target sin(ωu) as a curve, and the predictions of the network as points"></canvas><p>Curve: the target sin(ωu). Points: what the network answers.</p></div>
+    <div class="key" id="key"><h2>Reading the network</h2>
+      <ul><li><i class="k1"></i><span class="lit">Light of a neuron: its state now</span><span class="high">Height of a neuron: its state now</span></li><li><i class="k2"></i>Size: its weight in the prediction</li><li><i class="k3"></i>Thread: a strong connection, lit by the signal it carries</li></ul></div>
   </div>
 
   <div class="scope">
