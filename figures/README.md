@@ -93,10 +93,10 @@
 
 ![Frequency](explained/06_frequency.png)
 
-- **How to read it**: solid curves are measured on random reservoirs. Dashed curves are the smallest possible error for a model of the same degree in each input, computed exactly (`src/theory.py`, same argument as Appendix B.4).
+- **How to read it**: solid curves are measured on random reservoirs. Dashed curves are the smallest possible error for the same degrees of p and q, for any N and any matrices, computed exactly (`src/theory.py`, proof in `report/extension.pdf`).
 - **Linear reservoir**: it reaches its theoretical limit. It cannot do better.
-- **SAS**: it is far from its limit. At ω = 2, a SAS of degrees (1, 2) could reach 0.04; the random ones give 0.53. At ω = 3, the limit is 0.27, so the target cannot be learned with these degrees, and the random ones give 1.00.
-- **Degrees (4, 5)**: the limit becomes negligible, but the random SAS does not improve. The obstacle is the random draw (and the finite N), not the degree.
+- **Degrees (1, 2)**: the square of an input is never multiplied by the past, so the limit is high: 0.32 at ω = 2, where the random SAS gives 0.53, and 0.83 at ω = 3, where it gives 1.00. The degrees are the main obstacle, and the random draw adds to it.
+- **Degrees (4, 5)**: the limit becomes very small, but the random SAS does not improve. The obstacle is now the random draw (and the finite N).
 
 ### 7. How should the matrices be drawn? (E10)
 
@@ -136,4 +136,4 @@
 - **How to read it**: the directions of the random matrices never change. Orange: the sizes of A₀ and A₁ (their sum stays below 0.95) and of the three input vectors are chosen on the validation series, separately for each draw and each target. Grey: the sizes used everywhere else.
 - **Result**: the error decreases on the eight targets and for each of the 20 draws. It is divided by 3.2 on NARMA10, which becomes learned with 160 neurons, as does sin(u).
 - **What the search chooses**: the faster the sine, the smaller A₀ and the larger A₁. A fast sine needs products of inputs more than a long memory.
-- **Limit**: from ω = 1.5, the error stays far above the smallest possible one. Five numbers do not correct the directions, or the finite size (N = 160 only).
+- **Limit**: tuning closes half to four fifths of the gap to the smallest possible error with these degrees, depending on ω. From ω = 1.5 this limit is itself above 0.05: the target cannot be learned without higher degrees.

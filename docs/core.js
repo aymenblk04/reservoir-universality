@@ -120,21 +120,22 @@ function bessel(kmax, x) { // spherical Bessel functions j_0..j_kmax by their po
   for (let k = 0; k <= kmax; k++) { let t = 1; for (let i = 1; i <= k; i++) t *= x / (2 * i + 1); let s = 0; for (let m = 1; m < 60; m++) { s += t; t *= -x * x / 2 / (m * (2 * k + 2 * m + 1)); } out.push(s); }
   return out;
 }
-function sineBound(omega, d) { // d = 0: linear functionals
-  let r = 1, s = 1, c = 1; const J = 80, j0 = [], j1 = [];
-  for (let j = 0; j < J; j++) {
-    const x = omega * 0.8 ** j, b = bessel(Math.max(d, 1), x); j0.push(b[0]); j1.push(b[1]); c *= bessel(0, 2 * x)[0];
-    let a = 0, e = 0; for (let k = 0; k <= d; k++) { const v = (2 * k + 1) * b[k] ** 2; a += v; e += k % 2 ? -v : v; } r *= a; s *= e;
+function sineBound(omega, dp, dq) { // SAS with deg p = dp <= deg q = dq; without degrees: linear functionals
+  const J = 80, j0 = [], j1 = [], X = []; let c = 1;
+  for (let j = 0; j < J; j++) { const x = omega * 0.8 ** j, b = bessel(Math.max(dq || 0, 1), x); X.push(b); j0.push(b[0]); j1.push(b[1]); c *= bessel(0, 2 * x)[0]; }
+  if (dq) { // j = oldest input of the product: degree 1 to dq; more recent inputs: degree at most dp; older inputs: absent
+    const older = Array(J + 1).fill(1); for (let j = J - 1; j >= 0; j--) older[j] = older[j + 1] * j0[j] ** 2;
+    let r = 1, s = 1, sum = 0;
+    X.forEach((b, j) => { let R = 0, S = 0, r1 = 0, s1 = 0; b.forEach((v, k) => { const e = (2 * k + 1) * v * v, o = k % 2 ? -e : e; if (k) { R += e; S += o; } if (k <= dp) { r1 += e; s1 += o; } }); sum += (r * R - s * S) * older[j + 1]; r *= r1; s *= s1; });
+    return Math.max(0, 1 - sum / (1 - c));
   }
-  if (d) return Math.max(0, 1 - (r - s) / (1 - c));
   let sum = 0; for (let j = 0; j < J; j++) { let p = j1[j]; for (let m = 0; m < J; m++) if (m !== j) p *= j0[m]; sum += p * p; }
   return 1 - 6 * sum / (1 - c);
 }
-const degree = c => c.model === "linear" ? 0 : Math.max(c.dp, c.dq);
 function bound(c) {
-  if (c.target === "sine") return sineBound(c.omega, degree(c));
+  if (c.target === "sine") return c.model === "linear" ? sineBound(c.omega) : sineBound(c.omega, c.dp, c.dq);
   if (c.target === "garch" && c.model === "linear") return 1; // Proposition B.1
-  if (c.target === "input" && c.model !== "linear") return { 2: 0.16, 5: 0.069 }[degree(c)] ?? null; // Appendix B.4
+  if (c.target === "input" && c.model !== "linear") return { 1: 0.16, 4: 0.097 }[c.dp] ?? null; // computation of Appendix B.4, with deg p for the inputs that follow the oldest one
   return null;
 }
 

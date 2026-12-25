@@ -15,7 +15,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 from . import stats as S
 from .runner import make_data, make_reservoir, paths, seed_of
-from .theory import sin_bound_degree, sin_bound_linear
+from .theory import sin_bound_linear, sin_bound_sas
 from .train import LAMBDAS, add_bias, ridge_path, ridge_solve
 
 BG, EMBER, ICE, MINT = "#07080b", "#ff8a4c", "#74c0f5", "#7fe0b8"  # ember: random SAS, ice: linear reservoir, as on the web page
@@ -197,17 +197,14 @@ def fig_frequency(cfg):
     g = np.linspace(W[0], W[-1], 120)
     fig, axs = plt.subplots(1, 3, figsize=(13.5, 5.2), sharey=True)
     for i, (ax, m, col, tt, b) in enumerate(zip(axs, ["lin", "sas_d1", "sas_p4q5"], [ICE, EMBER, MINT], ["Linear reservoir", "Random SAS, degrees (1, 2)", "Random SAS, degrees (4, 5)"],
-                                                [sin_bound_linear, lambda w: sin_bound_degree(w, 2), lambda w: sin_bound_degree(w, 5)])):
+                                                [sin_bound_linear, lambda w: sin_bound_sas(w, 1, 2), lambda w: sin_bound_sas(w, 4, 5)])):
         curve(ax, W, *gm(cfg, e9, "omega", W, model=m), col, "random reservoir", m == "lin")
-        if b(W[-1]) > 0.0003:
-            ax.plot(g, [max(b(w), 1e-9) for w in g], color=INK, lw=1.8, ls=(0, (5, 2)), label="best possible (theory)")
-        else:
-            ax.text(0.97, 0.13, "best possible (theory):\nbelow 0.0003 everywhere", transform=ax.transAxes, ha="right", fontsize=10)
+        ax.plot(g, [max(b(w), 1e-9) for w in g], color=INK, lw=1.8, ls=(0, (5, 2)), label="best possible (theory)")
         error_axis(ax, 0.0003, words=i == 0); ax.set_xlabel("frequency ω of the target sin(ω u)"); ax.set_title(tt, fontsize=11.5)
-        ax.legend(loc="lower right", fontsize=10)
+        ax.legend(loc="lower right", fontsize=10, bbox_to_anchor=(1, 0.3 if i == 2 else 0))
     axs[0].set_ylabel("test error")
-    header(fig, "Fast oscillations: the random draw fails long before the theory does",
-           f"Target sin(ω u), where u is an autoregression of the input, N = {N} neurons. Dashed: smallest error of any model of the same degree in each input, computed exactly. "
+    header(fig, "Fast oscillations: the degrees limit the SAS, and so does the random draw",
+           f"Target sin(ω u), where u is an autoregression of the input, N = {N} neurons. Dashed: smallest error of a model with the same degrees, for any N and any matrices, computed exactly. "
            "The gap between a curve and its dashed line is the price of the random draw (and of a finite N).", 140, 0.80)
     save(cfg, fig, "06_frequency")
 
@@ -282,10 +279,10 @@ def fig_scales(cfg):
         e, lo, hi = np.array([[v[0] for v in gm(cfg, d, "N", [cfg["e12_N"]], target=t, model=m)] for t in ("GARCH", "NARMA10") if t in set(d.target)]).T
         k = np.arange(len(e)) + (0.12 if m == "scales" else -0.12)
         bx.errorbar(k, e, [e - lo, hi - e], fmt="o", ms=9, color=c, mfc=BG if m == "default" else c, mew=1.8, lw=2)
-    ax.plot(x, [sin_bound_degree(w, 2) for w in x], color=INK, ls="--", lw=1.8, label="smallest possible error")
+    ax.plot(x, [sin_bound_sas(w, 1, 2) for w in x], color=INK, ls="--", lw=1.8, label="smallest possible, degrees (1, 2)")
     error_axis(ax, 0.001, words=False); error_axis(bx, 0.001, bottom=True); ax.set_xlabel("frequency \u03c9 of the target sin(\u03c9u)"); ax.set_ylabel("test error"); ax.legend(loc="lower right", bbox_to_anchor=(1, 0.02))
     bx.set_xticks(range(len(e)), ["GARCH", "NARMA10"][:len(e)]); bx.set_xlim(-0.6, len(e) - 0.4); bx.grid(axis="x", visible=False); bx.tick_params(axis="x", colors=INK)
-    header(fig, "Tuning five scales always helps, but does not reach the limit",
+    header(fig, "Tuning five scales brings the network closer to what its degrees allow",
            f"The directions of the random matrices are kept, only their five sizes are chosen on a validation series. N = {cfg['e12_N']}, average over {cfg['R']} draws, bands: 95% bootstrap intervals.", 130, 0.84)
     save(cfg, fig, "11_five_scales")
 

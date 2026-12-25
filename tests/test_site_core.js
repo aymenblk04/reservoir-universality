@@ -17,7 +17,7 @@ test("Cholesky solves the ridge system", () => {
 });
 
 test("smallest errors on sin(omega u): same values as src/theory.py (report/extension_table.tex)", () => {
-  near(C.sineBound(2, 0), 0.8059, 1e-3); near(C.sineBound(2, 2), 0.039, 1e-3); near(C.sineBound(3, 2), 0.273, 1e-3); near(C.sineBound(3, 5), 0.00024, 2e-5);
+  near(C.sineBound(2), 0.8059, 1e-3); near(C.sineBound(1, 1, 2), 0.0223, 1e-4); near(C.sineBound(2, 1, 2), 0.3185, 1e-4); near(C.sineBound(3, 1, 2), 0.8327, 1e-4); near(C.sineBound(3, 4, 5), 0.003635, 1e-5);
 });
 
 test("the test errors agree with the Python experiments", () => {

@@ -81,11 +81,12 @@ training steps.
 Three experiments extend the report. They are written up, with the proof of the
 smallest possible error, in [`report/extension.pdf`](report/extension.pdf).
 
-**Why is sin(3u) not learned?** (`e9`) The frequency of the target is the cause,
-and the random draw is the obstacle. For each frequency ω, the smallest error of
-any model with the same degrees can be computed exactly. The linear reservoir
-reaches it. The random SAS stays far above: at ω = 2, it gives 0.53 where 0.04
-is possible.
+**Why is sin(3u) not learned?** (`e9`) For two reasons, the degrees of p and q
+and the random draw. For each frequency ω, the smallest error of a SAS with given
+degrees, for any N and any matrices, can be computed exactly. With degrees
+(1, 2) it is 0.32 at ω = 2, where the random SAS gives 0.53, and 0.83 at ω = 3. With
+degrees (4, 5) it is below 0.004, but the random SAS does not improve. The linear
+reservoir reaches its own limit.
 
 ![Predictions of sin(ωu) as the frequency grows](figures/animations/frequency.gif)
 
@@ -100,8 +101,8 @@ not the estimation of the readout.
 directions are kept and only five numbers are tuned: the sizes of the two
 matrices and of the three input vectors. With 160 neurons, the error decreases
 on every target and for each of the 20 draws: 0.071 to 0.022 on NARMA10, 0.098 to
-0.038 on sin(u). The gap to the limit remains on fast sines: 0.45 at ω = 2, where
-0.04 is possible.
+0.038 on sin(u). On sin(ωu), this closes half to four fifths of the gap to the
+smallest possible error: 0.78 to 0.45 at ω = 2, where the limit is 0.32.
 
 **[All the figures and animations, explained one by one](figures/README.md)**
 
@@ -162,7 +163,7 @@ src/            reservoirs, targets, ridge regression, statistics, theory, figur
 experiments/    one file per experiment, e0 to e12
 tests/          unit tests
 docs/           web page: the model (core.js), the 3D scene (scene.js), the interface (app.js),
-                the four designs (theme.js) and the guide (guide.html)
+                the colours (theme.js) and the guide (guide.html)
 results/        CSV files of the full run
 figures/        all figures and animations, with explanations
 report/         seminar report, extension (PDF and LaTeX), generated tables
