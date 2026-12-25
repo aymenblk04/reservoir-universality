@@ -42,7 +42,7 @@ The reference is a random linear reservoir, $x_t = A x_{t-1} + c z_t$.
 ![A reservoir at work](figures/animations/reservoir_at_work.gif)
 
 *A trained SAS on a test series: the input (top), some of the neurons (middle),
-the prediction in pink on the true value in grey (bottom).*
+the prediction in orange on the true value in grey (bottom).*
 
 ## Results
 
@@ -151,7 +151,7 @@ to `report/`. The black and white figures of the printed report are written to
 src/            reservoirs, targets, ridge regression, statistics, theory, figures
 experiments/    one file per experiment, e0 to e11
 tests/          unit tests
-docs/           web page: the model in JavaScript (core.js) and the interface
+docs/           web page: the model (core.js), the 3D scene (scene.js) and the interface (app.js)
 results/        CSV files of the full run
 figures/        all figures and animations, with explanations
 report/         seminar report, extension (PDF and LaTeX), generated tables
