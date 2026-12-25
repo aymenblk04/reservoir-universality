@@ -1,5 +1,5 @@
 import { createScene } from "./scene.js";
-import { C, initDesign, onDesign } from "./theme.js";
+import { C } from "./theme.js";
 const $ = id => document.getElementById(id);
 const SIZES = [5, 10, 20, 40, 80, 160, 320], STEPS = 400, still = matchMedia("(prefers-reduced-motion: reduce)").matches, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const NAMES = { garch: "GARCH", narma10: "NARMA10", state: "Threshold on the state", input: "Threshold on the input", sine: "Sine" };
@@ -78,8 +78,8 @@ function drawScope(t, a) {
   if (!W) return; const dpr = Math.min(devicePixelRatio || 1, 2); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); if (!sim) return;
   const dx = W < 500 ? 5 : 8, n = Math.ceil(W / dx) + 2, x1 = W - 26, X = i => x1 - (t + a - i) * dx, i0 = Math.max(0, t - n), on = spec.model === "linear" ? C.linear : C.sas, Y = v => 160 - clamp((v - sim.yl) / (sim.yh - sim.yl), -0.06, 1.06) * 82;
   ctx.fillStyle = C.mute; for (let i = i0; i <= t; i++) { const h = sim.z[i] * 17; ctx.globalAlpha = 0.35 + 0.65 * clamp(1 - (t - i) / 60); ctx.fillRect(X(i) - 0.75, 30 - Math.max(h, 0), 1.5, Math.max(1, Math.abs(h))); } ctx.globalAlpha = 1;
-  const line = (s, c, w, glow) => { ctx.beginPath(); for (let i = i0; i <= t; i++) ctx.lineTo(X(i), Y(s[i])); ctx.lineTo(x1, Y(s[t] * (1 - a) + s[t + 1] * a)); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.shadowColor = c; ctx.shadowBlur = C.light ? 0 : glow; ctx.stroke(); ctx.shadowBlur = 0; };
-  line(sim.y, C.truth, 5, 0); const p = sim.pLive || sim.p; if (p) { line(p, on, 1.6, 9); ctx.beginPath(); ctx.arc(x1, Y(p[t] * (1 - a) + p[t + 1] * a), 3.5, 0, 7); ctx.fillStyle = C.light ? on : "#fff"; ctx.shadowColor = on; ctx.shadowBlur = C.light ? 0 : 16; ctx.fill(); ctx.shadowBlur = 0; }
+  const line = (s, c, w, glow) => { ctx.beginPath(); for (let i = i0; i <= t; i++) ctx.lineTo(X(i), Y(s[i])); ctx.lineTo(x1, Y(s[t] * (1 - a) + s[t + 1] * a)); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.shadowColor = c; ctx.shadowBlur = glow; ctx.stroke(); ctx.shadowBlur = 0; };
+  line(sim.y, C.truth, 5, 0); const p = sim.pLive || sim.p; if (p) { line(p, on, 1.6, 9); ctx.beginPath(); ctx.arc(x1, Y(p[t] * (1 - a) + p[t + 1] * a), 3.5, 0, 7); ctx.fillStyle = "#fff"; ctx.shadowColor = on; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0; }
 }
 
 const wave = $("wave"), wx = wave.getContext("2d");
@@ -91,7 +91,7 @@ function drawWave(t, a) { // sine only: the target as a function of u, and the p
   if (!sim?.u) return; const p = sim.pLive || sim.p;
   wx.strokeStyle = C.ink; wx.lineWidth = 1.6; wx.globalAlpha = 0.85; wx.beginPath(); for (let x = 0; x <= w; x += 1.5) wx.lineTo(x, Y(Math.sin(spec.omega * (x / w * 7.2 - 3.6)))); wx.stroke();
   if (!p) { wx.globalAlpha = 1; return; } const on = spec.model === "linear" ? C.linear : C.sas; wx.fillStyle = on; wx.globalAlpha = 0.6; for (let i = 0; i < STEPS; i++) { wx.beginPath(); wx.arc(X(sim.u[i]), Y(p[i]), 1.7, 0, 7); wx.fill(); }
-  wx.globalAlpha = 1; const u = sim.u[t], v = p[t]; wx.strokeStyle = on; wx.beginPath(); wx.moveTo(X(u), Y(Math.sin(spec.omega * u))); wx.lineTo(X(u), Y(v)); wx.stroke(); wx.fillStyle = C.light ? on : "#fff"; wx.shadowColor = on; wx.shadowBlur = C.light ? 0 : 14; wx.beginPath(); wx.arc(X(u), Y(v), 3.6, 0, 7); wx.fill(); wx.shadowBlur = 0; // the current step
+  wx.globalAlpha = 1; const u = sim.u[t], v = p[t]; wx.strokeStyle = on; wx.beginPath(); wx.moveTo(X(u), Y(Math.sin(spec.omega * u))); wx.lineTo(X(u), Y(v)); wx.stroke(); wx.fillStyle = "#fff"; wx.shadowColor = on; wx.shadowBlur = 14; wx.beginPath(); wx.arc(X(u), Y(v), 3.6, 0, 7); wx.fill(); wx.shadowBlur = 0; // the current step
 }
 
 // ------------------------------------------------------------------ disturbing a neuron: the echo state property
@@ -141,7 +141,7 @@ function chart(svg, { x0, x1, y0, y1, xt, yt, xl, logx = true, xf = v => v.toLoc
 }
 function drawCurve() {
   const c = spec || config(), col = c.model === "linear" ? C.linear : C.sas, b = sim?.bound, d = shown.map(f => [f.T, Math.max(f.test, 0.0011)]), tr = shown.map(f => [f.T, Math.max(f.train, 0.0011)]), out = [];
-  if (b != null) out.push({ d: [[20, Math.max(b, 0.0011)], [5000, Math.max(b, 0.0011)]], c: C.ink, dash: true, w: 1.6, label: b < 0.0011 ? "best possible: below 0.001" : $("curve").clientWidth < 250 ? "best possible" : "best possible for this network", at: 0, lx: 6, ly: b > 0.5 ? 17 : -7, anchor: "start" });
+  if (b != null) out.push({ d: [[20, Math.max(b, 0.0011)], [5000, Math.max(b, 0.0011)]], c: C.ink, dash: true, w: 1.6, label: b < 0.0011 ? "best possible: below 0.001" : $("curve").clientWidth < 250 ? "best possible" : "best possible for this network", at: 0, lx: 6, ly: b > 0.05 ? 17 : -7, anchor: "start" });
   if (tr.length) out.push({ d: tr, c: C.mute, plain: true, w: 1.4, label: d.length > 2 && tr.at(-1)[1] / d.at(-1)[1] < 0.75 ? "training" : "", ly: 18 });
   out.push({ d, c: col, r: 3, name: "steps", label: d.length ? "new data" : "" });
   chart($("curve"), { x0: 20, x1: 5000, y0: 0.001, y1: 2.2, xt: [20, 100, 500, 5000], yt: [0.001, 0.01, 0.05, 1], xl: "training steps", series: out, m: [14, 8, 40, 46] });
@@ -159,8 +159,8 @@ function charts() {
   chart($("chartSize"), { x0: 5, x1: 640, y0: 0.004, y1: 2.2, xt: [5, 20, 80, 320], yt: [0.01, 0.05, 0.1, 1], xl: "number of neurons", words: true, series: [
     { d: r.linear, c: C.linear, hollow: true, name: "Linear", label: "linear", ly: tab === "garch" || same ? 22 : -12, at: tab === "garch" || same ? 1 : 7 }, { d: r.sas, c: C.sas, name: "State-affine", label: "state-affine", at: same ? 5 : 7, ly: same ? 22 : tab === "garch" || tab === "state" ? -12 : 24 }] });
   const f = results.frequency; chart($("chartFreq"), { x0: 0.5, x1: 3, y0: 0.001, y1: 2.2, xt: [0.5, 1, 1.5, 2, 2.5, 3], yt: [0.001, 0.01, 0.05, 0.1, 1], xl: "frequency ω", logx: false, xf: v => String(v), words: true, series: [
-    { d: results.limit.linear, c: C.linear, dash: true, w: 1.6 }, { d: results.limit.sas.filter(v => v[1] >= 0.001), c: C.sas, dash: true, w: 1.8, label: "limit, state-affine", at: 26, lx: 10, ly: 14, anchor: "start" },
-    { d: f.linear, c: C.linear, hollow: true, name: "Linear, ω", label: "linear", at: 1, lx: -10, ly: -4 }, { d: f.sas, c: C.sas, name: "State-affine, ω", label: "state-affine", at: 2, lx: 12, ly: 14, anchor: "start" }] });
+    { d: results.limit.linear, c: C.linear, dash: true, w: 1.6 }, { d: results.limit.sas.filter(v => v[1] >= 0.001), c: C.sas, dash: true, w: 1.8 },
+    { d: f.linear, c: C.linear, hollow: true, name: "Linear, ω", label: "linear", at: 1, lx: -10, ly: -4 }, { d: f.sas, c: C.sas, name: "State-affine, ω", label: "state-affine", at: 2, lx: 34, ly: 44, anchor: "start" }] });
   $("capSize").textContent = CAP[tab];
 }
 for (const [k, n] of Object.entries(NAMES)) { const b = document.createElement("button"); b.type = "button"; b.textContent = k === "sine" ? "Sine, ω = 3" : n; b.setAttribute("aria-pressed", k === tab); b.onclick = () => { tab = k; [...$("sizeTabs").children].forEach(e => e.setAttribute("aria-pressed", e === b)); charts(); }; $("sizeTabs").append(b); }
@@ -168,7 +168,7 @@ for (const [k, n] of Object.entries(NAMES)) { const b = document.createElement("
 // ------------------------------------------------------------------ routes
 const ROUTES = [
   ["See what a linear network misses", "Volatility rises after a large input, whatever its sign. A linear network answers with a constant. A state-affine one multiplies its state by the input, and follows.", [["Linear", { target: "garch", model: "linear" }], ["State-affine", { target: "garch" }]]],
-  ["Oscillate too fast", "Same network, same data. Only the frequency of the target changes. The points show what the network answers: they follow the first wave, then collapse to zero. Look at the dashed line on the learning curve: a network of this kind could do much better, but not one drawn at random.", [["ω = 0.5", { target: "sine", omega: 0.5 }], ["ω = 1.5", { target: "sine", omega: 1.5 }], ["ω = 3", { target: "sine", omega: 3 }]]],
+  ["Oscillate too fast", "Same network, same data. Only the frequency of the target changes. The points show what the network answers: they follow the first wave, then collapse to zero. The dashed line on the learning curve is the best that this kind of network allows, with any connections. Degrees 4 and 5 bring it close to zero, but a network drawn at random does not follow.", [["ω = 0.5", { target: "sine", omega: 0.5 }], ["ω = 1.5", { target: "sine", omega: 1.5 }], ["ω = 3", { target: "sine", omega: 3 }], ["ω = 3, degrees 4, 5", { target: "sine", omega: 3, deg: "4,5" }]]],
   ["Disturb the network", "Click a neuron to push it and its neighbours. The prediction goes wrong, then recovers: the network forgets everything but its input. With a gain above 1, nothing guarantees it: at 1.05, the state of this linear network explodes.", [["Gain 0.9", { model: "linear", size: 0.9 }], ["Gain 1.05", { model: "linear", size: 1.05 }]]],
   ["Lose the memory", "A₀ carries the past, A₁ multiplies it by the input. Give all the gain to A₁ and the past fades at once. Give it nothing and the network cannot multiply two inputs.", [["All to A₁", { split: 0.95 }], ["Nothing to A₁", { split: 0 }], ["The balance", {}]]],
   ["Cross a jump", "Two almost identical rules. In one, the sign of the past decides; in the other, the sign of the input, which makes the series jump. Only the first one is learned.", [["No jump", { target: "state" }], ["A jump", { target: "input" }]]],
@@ -183,5 +183,4 @@ $("pause").onclick = toggle; if (paused) $("pause").textContent = "Play";
 fetch("results.json").then(r => r.json()).then(j => { results = j; charts(); });
 function resize() { const b = scope.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); W = b.width; H = b.height; scope.width = W * dpr; scope.height = H * dpr; scene?.resize(); draw(); drawCurve(); charts(); }
 new ResizeObserver(resize).observe(document.querySelector(".station")); new ResizeObserver(resize).observe(scope);
-onDesign(() => { scene?.setDesign(C); if (sim) { scene?.setNetwork(sim); if (sim.share) scene?.setReadout(sim.share); } labels(); resize(); });
-initDesign(); start(); requestAnimationFrame(frame);
+start(); requestAnimationFrame(frame);

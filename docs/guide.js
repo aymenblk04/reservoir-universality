@@ -1,11 +1,11 @@
 /* The figures of the guide. The simulation is the one of the main page (core.js, loaded as a script). */
-import { C, initDesign, onDesign } from "./theme.js";
+import { C } from "./theme.js";
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), figures = [];
 const fr = () => document.documentElement.lang === "fr", T = (e, f) => fr() ? f : e, num = (v, d = 2) => Number.isFinite(v) ? v.toFixed(d).replace(".", fr() ? "," : ".").replace("-", "−") : "∞", err = e => num(e, e < 0.0995 ? 3 : 2);
 const net = (c, seed) => drawReservoir(c, rng(seed)), inputs = (n, seed) => { const g = rng(seed); return Float64Array.from({ length: n }, () => 2 * g.u() - 1); };
 
 // ------------------------------------------------------------------ drawing
-function paint(id, f) { // f(ctx, width, height), redrawn when the size, the design or the language changes
+function paint(id, f) { // f(ctx, width, height), redrawn when the size or the language changes
   const el = $(id), draw = () => { const w = el.clientWidth, h = el.clientHeight, r = Math.min(devicePixelRatio || 1, 2); if (!w) return; el.width = w * r; el.height = h * r; const x = el.getContext("2d"); x.scale(r, r); x.font = "14px Geist, sans-serif"; x.lineJoin = "round"; f(x, w, h); };
   figures.push(draw); new ResizeObserver(draw).observe(el); return draw;
 }
@@ -101,12 +101,12 @@ const theorem = paint("cThm", (x, w, h) => {
   if (!results?.scales) return; const L = Math.log10, lo = 0.001, X = v => 46 + (v - 0.5) / 2.5 * (w - 58), Y = v => 22 + (L(1.4) - L(clamp(v, lo, 1.4))) / (L(1.4) - L(lo)) * (h - 66), curve = (d, c, dash) => { const q = d.filter(v => v[1] >= lo); line(x, q.length, i => X(q[i][0]), i => Y(q[i][1]), c, 2.2, dash); if (!dash) for (const v of q) { x.beginPath(); x.arc(X(v[0]), Y(v[1]), 4.2, 0, 7); x.fillStyle = c; x.fill(); } };
   for (const v of [0.001, 0.01, 0.05, 0.1, 1]) { line(x, 2, i => i ? w : 46, () => Y(v), C.grid, 1); text(x, num(v, v < 0.01 ? 3 : v < 0.1 ? 2 : v < 1 ? 1 : 0), 38, Y(v) + 5, C.mute, "right"); } for (const v of [0.5, 1, 1.5, 2, 2.5, 3]) text(x, num(v, v % 1 ? 1 : 0), X(v), h - 24, C.mute, "center"); text(x, T("frequency ω", "fréquence ω"), w, h - 4, C.mute, "right");
   const { random, tuned } = results.scales; curve(random, C.truth); curve(tuned, C.sas); curve(results.limit.sas, C.ink, [6, 5]);
-  const at = (d, i) => [X(d[i][0]), Y(d[i][1])], [a, b] = at(random, 1), [c, d] = at(tuned, 1); text(x, T("random", "au hasard"), a - 10, b - 8, C.mute, "right"); text(x, T("5 scales tuned", "5 échelles réglées"), c + 12, d + 18, C.sas); const m = results.limit.sas.find(v => v[1] >= 0.004); text(x, T("limit", "limite"), X(m[0]) + 12, Y(m[1]) + 6, C.ink);
+  [[T("grey: random", "gris : au hasard"), C.mute], [T("colour: 5 scales tuned", "couleur : 5 échelles réglées"), C.sas], [T("dashed: limit", "pointillé : limite"), C.ink]].forEach(([t, c], i) => text(x, t, w - 4, h - 114 + i * 22, c, "right"));
 });
 fetch("results.json").then(r => r.json()).then(j => { results = j; theorem(); });
 
-// ------------------------------------------------------------------ language and design
-function setLang(l, save = true) { document.documentElement.lang = l; if (save) try { localStorage.setItem("lang", l); } catch { /* private window */ } document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); document.title = T("Reservoir: the guide", "Réservoir : le guide"); if (C.name) figures.forEach(f => f()); }
+// ------------------------------------------------------------------ language
+function setLang(l, save = true) { document.documentElement.lang = l; if (save) try { localStorage.setItem("lang", l); } catch { /* private window */ } document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); document.title = T("Reservoir: the guide", "Réservoir : le guide"); figures.forEach(f => f()); }
 document.querySelectorAll("[data-lang]").forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
 let lang = new URLSearchParams(location.search).get("lang"); try { lang ||= localStorage.getItem("lang"); } catch { /* private window */ } setLang((lang || navigator.language).startsWith("fr") ? "fr" : "en", false);
-onDesign(() => figures.forEach(f => f())); initDesign(); document.fonts?.ready.then(() => figures.forEach(f => f()));
+document.fonts?.ready.then(() => figures.forEach(f => f()));

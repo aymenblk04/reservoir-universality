@@ -1,10 +1,9 @@
 @font-face{font-family:Geist;font-weight:100 900;src:url(fonts/geist-latin-wght-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Geist Mono";font-weight:100 900;src:url(fonts/geist-mono-latin-wght-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Archivo;font-weight:100 900;src:url(fonts/archivo-latin-wght-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Jost;font-weight:100 900;src:url(fonts/jost-latin-wght-normal.woff2) format("woff2");font-display:swap}
 /* Two colours carry a meaning on the whole page: ember = state-affine network, ice = linear network.
    --on is the colour of the network on screen. Everything else is grey. */
-:root{color-scheme:dark;--bg:#07080b;--raise:#101216;--line:#20242b;--line2:#3a404b;--ink:#eceef2;--soft:#a4abb8;--mute:#858d9c;--ember:#ff8a4c;--ice:#74c0f5;--truth:#59616f;--on-ink:#120a05;--display:Geist;--pad:clamp(16px,2.4vw,36px)}
+:root{color-scheme:dark;--bg:#04050c;--raise:#11131f;--line:#1c2033;--line2:#3b4263;--ink:#f3f1ea;--soft:#b0b4c8;--mute:#8d93ad;--ember:#ffc46b;--ice:#8fb4ff;--truth:#626988;--on-ink:#1a1003;--display:Jost;--pad:clamp(16px,2.4vw,36px)}
 body{--on:var(--ember)}body.is-linear{--on:var(--ice)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Geist,sans-serif;-webkit-font-smoothing:antialiased}
@@ -74,30 +73,9 @@ sub{font-size:.7em;line-height:0}
 @media (min-width:1121px) and (max-height:880px){.side{padding-block:14px}.controls{gap:14px}.list span{padding-block:4px}.about{margin-top:8px;min-height:3.9em}.slide{margin-top:6px}#curve{height:180px}}
 @media (min-width:1121px){.readout:has(#waveBox:not([hidden])){gap:12px}.readout:has(#waveBox:not([hidden])) #curve{height:172px}.wave canvas{height:158px}}
 
-/* the choice of a design */
-.designs{display:flex;gap:2px;align-items:center;font-size:14px;color:var(--mute);margin-left:auto;margin-right:28px}.designs span{margin-right:8px}
-.designs button{border:0;padding:6px 9px;color:var(--soft);font-weight:400}.designs button:hover{color:var(--ink)}.designs button[aria-pressed=true]{color:var(--ink);background:var(--raise);box-shadow:inset 0 -1px 0 var(--on)}
-@media (min-width:1121px){[data-design=orbit]{--shift-x:52;--shift-y:10}}
-@media (max-width:900px){.designs span{display:none}.designs{margin-right:14px}}
-@media (max-width:700px){.stage{--free-top:150;--free-bottom:26}.bar{height:auto;flex-wrap:wrap;padding:12px 16px 8px}.designs{order:3;width:100%;margin:6px 0 0 -9px}}
-
-/* Galaxy: the network fills the screen, the panels float on it */
-[data-design=galaxy]{--bg:#04050c;--raise:#11131f;--line:#1c2033;--line2:#3b4263;--ink:#f3f1ea;--soft:#b0b4c8;--mute:#8d93ad;--ember:#ffc46b;--ice:#8fb4ff;--truth:#626988;--on-ink:#1a1003;--display:Jost}
-[data-design=galaxy] :is(h1,h2,h3){letter-spacing:-.015em}[data-design=galaxy] h1{font-weight:300}
-@media (min-width:1121px){[data-design=galaxy] .station{position:relative}[data-design=galaxy] .bar{border:0;position:relative;z-index:2}[data-design=galaxy] .stage{grid-area:1/1/-1/-1;position:absolute;inset:0;--free-left:292;--free-right:316;--free-bottom:170;--free-top:56;--shift-x:46}[data-design=galaxy] .intro{left:320px;top:74px}[data-design=galaxy] .hint{left:320px;bottom:186px}
-[data-design=galaxy] :is(.side,.scope){position:relative;z-index:1;border:0}[data-design=galaxy] .controls{background:linear-gradient(90deg,var(--bg) 55%,transparent)}[data-design=galaxy] .readout{background:linear-gradient(270deg,var(--bg) 55%,transparent)}[data-design=galaxy] .scope{background:linear-gradient(0deg,var(--bg) 60%,transparent);pointer-events:none}}
-
-/* Paper: a printed sheet. The height of a neuron is its state */
-[data-design=paper]{color-scheme:light;--bg:#eef0f1;--raise:#dfe3e5;--line:#c5cbcf;--line2:#8b949b;--ink:#101417;--soft:#3d464d;--mute:#5a646c;--ember:#cf3a14;--ice:#1764c0;--truth:#a9b2b8;--on-ink:#fff;--display:Archivo}
-[data-design=paper] :is(h1,h2,h3){font-weight:650;letter-spacing:-.035em}[data-design=paper] h1{font-size:clamp(2.3rem,4vw,3.7rem);line-height:.98}[data-design=paper] #err{font-weight:700;text-shadow:none;letter-spacing:-.07em}[data-design=paper] :is(legend,.readout h2){font:600 14px/1.3 Geist,sans-serif;letter-spacing:0;color:var(--ink)}
-[data-design=paper] input[type=range]::-webkit-slider-thumb{box-shadow:none;border-radius:0}[data-design=paper] input[type=range]::-moz-range-thumb{box-shadow:none;border-radius:0}[data-design=paper] :is(button,.seg){border-radius:0}[data-design=paper] .k1::before{background:var(--on);box-shadow:none}
-@media (min-width:1121px){[data-design=paper] .station{grid-template:auto minmax(420px,1fr) auto/1fr 300px 292px;grid-template-areas:"bar bar bar" "stage readout controls" "scope readout controls"}[data-design=paper] .bar{border-bottom:2px solid var(--ink)}[data-design=paper] .controls{border:0;border-left:1px solid var(--line)}[data-design=paper] .stage{--shift-x:40;--free-top:88}[data-design=paper] .intro{max-width:28rem}}
-
-/* Helix: the input runs through the network from left to right, the instruments are below */
-[data-design=helix]{--bg:#050a0b;--raise:#0e1719;--line:#1a2628;--line2:#35494c;--ink:#e8f1ef;--soft:#a0b2b0;--mute:#80938f;--ember:#4fe0b4;--ice:#ff9470;--truth:#546663;--on-ink:#03150f}
-@media (min-width:1121px){body[data-design=helix] .station{grid-template:auto minmax(330px,1fr) auto auto/1fr 1fr;grid-template-areas:"bar bar" "stage stage" "scope scope" "controls readout"}[data-design=helix] .stage{--free-top:78;--free-bottom:6}[data-design=helix] .intro{display:flex;gap:44px;max-width:none;align-items:end}[data-design=helix] h1{max-width:none}[data-design=helix] .intro p{max-width:21rem;margin:0}
-[data-design=helix] .scope{height:166px}[data-design=helix] .names{grid-template-rows:56px auto 1fr;padding-top:12px}[data-design=helix] .side{border:0;border-top:1px solid var(--line);padding-block:14px}[data-design=helix] .controls{display:grid;grid-template-columns:1fr 1.15fr;gap:8px 28px}[data-design=helix] .controls .buttons{grid-column:1/-1;grid-template-columns:2fr 1fr 1fr;margin:0}[data-design=helix] .buttons .main{grid-column:auto}[data-design=helix] .list{display:grid;grid-template-columns:1fr}[data-design=helix] .list span{padding-block:3px}[data-design=helix] .about{min-height:0;margin-top:6px}[data-design=helix] .slide{margin-top:4px}[data-design=helix] .slide+.seg{margin-top:4px}[data-design=helix] .seg span{padding-block:5px}
-[data-design=helix] .readout{border-left:1px solid var(--line);display:grid;grid-template-columns:.95fr 1fr 1fr;gap:24px}[data-design=helix] #err{font-size:66px}[data-design=helix] .key{margin:0}[data-design=helix] #curve{height:200px!important}}
-
-.high,[data-design=paper] .lit{display:none}[data-design=paper] .high{display:inline}
+/* the network fills the screen, the panels float on it */
+:is(h1,h2,h3){letter-spacing:-.015em}h1{font-weight:300}
+@media (min-width:1121px){.station{position:relative}.bar{border:0;position:relative;z-index:2}.stage{grid-area:1/1/-1/-1;position:absolute;inset:0;--free-left:292;--free-right:316;--free-bottom:170;--free-top:56;--shift-x:46}.intro{left:320px;top:74px}.hint{left:320px;bottom:186px}
+:is(.side,.scope){position:relative;z-index:1;border:0}.controls{background:linear-gradient(90deg,var(--bg) 55%,transparent)}.readout{background:linear-gradient(270deg,var(--bg) 55%,transparent)}.scope{background:linear-gradient(0deg,var(--bg) 60%,transparent);pointer-events:none}}
+@media (max-width:700px){.stage{--free-top:150;--free-bottom:26}}
 .intro a{pointer-events:auto;display:block;margin-top:10px;color:var(--ink);text-underline-offset:4px;text-decoration-color:var(--on)}

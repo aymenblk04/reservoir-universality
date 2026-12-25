@@ -12,12 +12,11 @@
 <link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-design="galaxy">
+<body>
 <main>
 <section class="station" aria-label="Interactive reservoir">
   <header class="bar">
     <strong>Reservoir</strong>
-    <div class="designs" role="group" aria-label="Design of the page"><span>Design</span></div>
     <nav><a href="guide.html">Guide</a><a href="#routes-title">Experiments</a><a href="#results-title">Results</a><a href="#model-title">Model</a><a href="https://github.com/aymenblk04/reservoir-universality">Code</a></nav>
   </header>
 
@@ -63,7 +62,7 @@
     <div class="learning"><h2>Error as it reads more data</h2><svg id="curve" role="img" aria-label="Error against the number of training steps"></svg></div>
     <div class="wave" id="waveBox" hidden><h2>Prediction against u</h2><canvas id="wave" role="img" aria-label="The target sin(ωu) as a curve, and the predictions of the network as points"></canvas><p>Curve: the target sin(ωu). Points: what the network answers.</p></div>
     <div class="key" id="key"><h2>Reading the network</h2>
-      <ul><li><i class="k1"></i><span class="lit">Light of a neuron: its state now</span><span class="high">Height of a neuron: its state now</span></li><li><i class="k2"></i>Size: its weight in the prediction</li><li><i class="k3"></i>Thread: a strong connection, lit by the signal it carries</li></ul></div>
+      <ul><li><i class="k1"></i>Light of a neuron: its state now</li><li><i class="k2"></i>Size: its weight in the prediction</li><li><i class="k3"></i>Thread: a strong connection, lit by the signal it carries</li></ul></div>
   </div>
 
   <div class="scope">
@@ -90,7 +89,7 @@
     <figure>
       <h3>How fast can the target oscillate?</h3>
       <svg id="chartFreq" role="img" aria-label="Test error against the frequency of the target"></svg>
-      <figcaption>Target sin(ωu), 640 neurons. Dashed: the smallest error allowed by the degree of the network, computed exactly. The linear network reaches it. The random state-affine one stays far above. <a href="guide.html#theorem">What if its scales are tuned?</a></figcaption>
+      <figcaption>Target sin(ωu), 640 neurons. Dashed: the smallest error allowed by the degree of the network, for any connections, computed exactly. The linear network reaches it. The random state-affine one stays above. <a href="guide.html#theorem">What if its scales are tuned?</a></figcaption>
     </figure>
   </div>
 </section>
