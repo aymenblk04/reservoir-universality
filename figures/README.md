@@ -20,7 +20,7 @@
 
 - **Top**: the input, a random number at each step.
 - **Middle**: 24 of the 640 neurons, one per row. They react to the input and keep a trace of the past. They are never trained.
-- **Bottom**: the output, a weighted sum of the neurons (pink), on the true value (grey). These weights are the only trained part.
+- **Bottom**: the output, a weighted sum of the neurons (orange), on the true value (grey). These weights are the only trained part.
 
 ### The initial state is forgotten
 
@@ -34,15 +34,15 @@
 
 ![More neurons](animations/more_neurons.gif)
 
-- **Left**: predictions of a random SAS (pink) and true values (grey), as N goes from 5 to 640.
-- **Right**: the test error for each N. The blue zone means *learned*.
+- **Left**: predictions of a random SAS (orange) and true values (grey), as N goes from 5 to 640.
+- **Right**: the test error for each N. The shaded zone means *learned*.
 - **Result**: the predictions of GARCH and NARMA10 become accurate. That of sin(3u) stays flat.
 
 ### Faster and faster oscillations
 
 ![Frequency](animations/frequency.gif)
 
-- **Left**: the target sin(ω u) against u (dark blue), and the predictions of one SAS (pink).
+- **Left**: the target sin(ω u) against u (white), and the predictions of one SAS (orange).
 - **Right**: the test error for each frequency ω.
 - **Result**: at ω = 1 the points follow the curve. At ω = 3 the SAS answers almost 0 everywhere.
 
@@ -52,14 +52,14 @@
 
 ![Overview](explained/01_overview.png)
 
-- **How to read it**: one row per target. The further left, the better. Pink: SAS; brown: linear reservoir.
+- **How to read it**: one row per target. The further left, the better. Orange: SAS; blue: linear reservoir.
 - **Result**: with 640 neurons, the SAS learns three targets out of five, and the linear reservoir none.
 
 ### 2. Error against the size of the reservoir
 
 ![Error against size](explained/02_error_against_size.png)
 
-- **How to read it**: a curve that enters the blue zone means that the target is learned from this N on.
+- **How to read it**: a curve that enters the shaded zone means that the target is learned from this N on.
 - **GARCH**: the linear reservoir stays at 1. The target depends on the squared input, which is uncorrelated with the input (Proposition B.1).
 - **NARMA10**: the linear reservoir is better for small N, then stops at 0.14, while the SAS keeps improving.
 - **sin(3u)**: nothing works, whatever N. Figure 6 explains why.
@@ -78,7 +78,7 @@
 ![Threshold](explained/04_threshold.png)
 
 - **Left and middle**: the next output in the two models. With the threshold on the input, a tiny change of the input around 0 moves the output by 1.3.
-- **Right**: the SAS learns the model without a jump (blue), not the other one (pink).
+- **Right**: the SAS learns the model without a jump (green), not the other one (orange).
 - **Caution**: the jump forbids a *uniform* approximation, but it does not explain the whole error, which also comes from the low degree and from the random draw.
 
 ### 5. Echo state property
@@ -119,7 +119,7 @@
 
 ![Least squares](explained/09_least_squares.png)
 
-- **How to read it**: same reservoirs, with a penalty chosen on the validation series (pink) or almost none (brown).
+- **How to read it**: same reservoirs, with a penalty chosen on the validation series (orange) or almost none (blue).
 - **Result**: without a penalty, the error rises from 0.06 to 0.5 when there are as many neurons as training steps. With it, the error keeps decreasing.
 
 ### 10. Several inputs

@@ -3,11 +3,12 @@ Redraw with `python -m src.extension`."""
 import numpy as np
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
-from .clear_figures import INK, OCHRE, MUTED, RAMP, PINK, gm, read
+from .clear_figures import gm, read
 from .plotstyle import plot_with_ci, plt, save
 from .runner import paths
 from .theory import sin_bound_degree, sin_bound_linear
 
+EMBER, ICE, INK, MUTED, RAMP = "#d9541a", "#2b7fc0", "#191c22", "#59616f", ("#f0a27c", "", "#a83808")  # the colours of the web page, darker for paper
 NAMES = {"GARCH": "GARCH", "NARMA10": "NARMA10", "SETAR_STATE": "state threshold", "SIN1": r"$\sin(u_t)$", "SIN": r"$\sin(3u_t)$"}
 
 
@@ -37,7 +38,7 @@ def fig_frequency(cfg):
     fig, axs = plt.subplots(1, 3, figsize=(6.3, 2.0), sharey=True)
     for i, (ax, m, t, b) in enumerate(zip(axs, ["lin", "sas_d1", "sas_p4q5"], ["linear", "SAS, degrees (1, 2)", "SAS, degrees (4, 5)"],
                                           [sin_bound_linear, lambda w: sin_bound_degree(w, 2), lambda w: sin_bound_degree(w, 5)])):
-        plot_with_ci(ax, W, *gm(cfg, d, "omega", W, model=m), color=OCHRE if m == "lin" else PINK, hollow=m == "lin")
+        plot_with_ci(ax, W, *gm(cfg, d, "omega", W, model=m), color=ICE if m == "lin" else EMBER, hollow=m == "lin")
         ax.plot(g, [max(b(w), 1e-12) for w in g], "--", color=INK, lw=0.9)
         _axes(ax, i == 0, 5e-4); ax.set_xlabel(r"$\omega$"); ax.set_title(t, fontsize=9, loc="left"); ax.set_xticks([1, 2, 3])
     save(fig, paths(cfg)["report"] / "fig_ext_frequency.pdf")
