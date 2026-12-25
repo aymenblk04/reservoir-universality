@@ -3,35 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The reservoir: can a random network learn?</title>
-<meta name="description" content="Play with a recurrent network drawn at random, in which only the output is trained, and see which series it learns.">
-<meta property="og:title" content="The reservoir: can a random network learn?">
+<title>Reservoir: can a random network learn?</title>
+<meta name="description" content="A recurrent network drawn at random, live in 3D. Only its output is trained. See which series it learns.">
+<meta name="theme-color" content="#060709">
+<meta property="og:title" content="Reservoir: can a random network learn?">
 <meta property="og:image" content="https://aymenblk04.github.io/reservoir-universality/preview.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1d98d'/%3E%3Cpath d='M16 4c8 0 12 5 12 12s-5 12-12 11S4 22 4 15 9 4 16 4z' fill='%2398cbe0' stroke='%2314304a' stroke-width='2'/%3E%3Cpath d='M16 10c4 0 6 3 6 6s-3 6-6 5-6-3-6-6 2-5 6-5z' fill='%233f8db5'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/alegreya-latin-700-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060709'/%3E%3Cg fill='none' stroke='%23ff8a4c' stroke-width='1.6'%3E%3Ccircle cx='16' cy='16' r='9.5'/%3E%3Cpath d='M8 21Q16 16 24 21M9 10q7 8 14 0'/%3E%3C/g%3E%3Ccircle cx='8' cy='21' r='2.4' fill='%23fff'/%3E%3Ccircle cx='23' cy='10' r='2.4' fill='%23ff8a4c'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-<section class="sheet" aria-label="Interactive reservoir">
-  <div class="map">
-    <canvas id="map" role="img" aria-label="A lake drawn as a sea chart. The input enters on the left, the depth shows the state of the neurons, the prediction leaves on the right."></canvas>
-    <header class="cartouche">
-      <h1>The reservoir</h1>
-      <p>This lake is a neural network drawn at random. It is never trained: only the way its output is read is. Which series can it learn?</p>
-    </header>
-    <div class="sounding" aria-live="polite">
-      <span class="k">Error on new data</span>
-      <output id="err">…</output>
-      <span id="verdict">drawing the network</span>
-    </div>
-    <span class="water in" id="lblIn">input</span>
-    <div class="water out" id="lblOut"><span class="truth">true series</span><span class="pred" id="predName">prediction</span></div>
-    <p class="hint" id="hint">Click the lake to disturb it</p>
-  </div>
-  <form class="legend" id="controls">
-    <fieldset class="targets"><legend>Series to learn</legend>
-      <div class="opts">
+<section class="station" aria-label="Interactive reservoir">
+  <header class="bar">
+    <strong>Reservoir</strong>
+    <nav><a href="#routes-title">Experiments</a><a href="#results-title">Results</a><a href="#model-title">Model</a><a href="https://github.com/aymenblk04/reservoir-universality/blob/main/report/report.pdf">Report</a><a href="https://github.com/aymenblk04/reservoir-universality">Code</a></nav>
+  </header>
+
+  <form class="side controls" id="controls">
+    <fieldset><legend>Series to learn</legend>
+      <div class="list">
         <label><input type="radio" name="target" value="garch"><span>GARCH volatility</span></label>
         <label><input type="radio" name="target" value="narma10" checked><span>NARMA10</span></label>
         <label><input type="radio" name="target" value="state"><span>Threshold on the state</span></label>
@@ -41,39 +32,56 @@
       <p id="about" class="about"></p>
       <label class="slide" id="omegaRow" hidden><span>Frequency ω <output id="oOmega"></output></span><input type="range" id="omega" min="0.5" max="3" step="0.25" value="1"></label>
     </fieldset>
-    <fieldset class="network"><legend>Network</legend>
-      <div class="opts">
+    <fieldset><legend>Network</legend>
+      <div class="seg model">
         <label><input type="radio" name="model" value="sas" checked><span>State-affine</span></label>
         <label><input type="radio" name="model" value="linear"><span>Linear</span></label>
       </div>
       <label class="slide"><span>Neurons <output id="oN"></output></span><input type="range" id="N" min="0" max="6" step="1" value="5"></label>
       <label class="slide"><span>Total gain <output id="oSize"></output></span><input type="range" id="size" min="0.5" max="1.2" step="0.05" value="0.95"></label>
       <label class="slide sas"><span>Gain given to A₁ <output id="oSplit"></output></span><input type="range" id="split" min="0" max="0.95" step="0.05" value="0.15"></label>
-      <div class="opts small sas" role="group" aria-label="Degrees of p and q">
-        <label><input type="radio" name="deg" value="1,2" checked><span>degrees (1, 2)</span></label>
-        <label><input type="radio" name="deg" value="4,5"><span>degrees (4, 5)</span></label>
+      <div class="seg sas" role="group" aria-label="Degrees of p and q">
+        <label><input type="radio" name="deg" value="1,2" checked><span>Degrees 1, 2</span></label>
+        <label><input type="radio" name="deg" value="4,5"><span>Degrees 4, 5</span></label>
       </div>
     </fieldset>
-    <div class="learning">
-      <h2>Error as it reads more data</h2>
-      <svg id="curve" role="img" aria-label="Error against the number of training steps"></svg>
-      <div class="buttons"><button type="button" id="redraw" class="main">Draw another network</button><button type="button" id="replay">Learn again</button><button type="button" id="pause" aria-pressed="false">Pause</button></div>
-    </div>
+    <div class="buttons"><button type="button" id="redraw" class="main">Draw another network</button><button type="button" id="replay">Learn again</button><button type="button" id="pause" aria-pressed="false">Pause</button></div>
   </form>
+
+  <div class="stage">
+    <canvas id="scene" role="img" aria-label="The network as a sphere of neurons. Their light shows their state, the threads are their strongest connections."></canvas>
+    <div class="intro">
+      <h1>Can a random network learn?</h1>
+      <p>These connections are drawn at random and never trained. Only the reading of the neurons is.</p>
+    </div>
+    <p class="hint" id="hint">Drag to turn, click a neuron to disturb it</p>
+  </div>
+
+  <div class="side readout">
+    <div aria-live="polite" class="err"><h2>Error on new data</h2><output id="err">…</output><p id="verdict">drawing the network</p></div>
+    <div class="learning"><h2>Error as it reads more data</h2><svg id="curve" role="img" aria-label="Error against the number of training steps"></svg></div>
+    <div class="key"><h2>Reading the sphere</h2>
+      <ul><li><i class="k1"></i>Light of a neuron: its state now</li><li><i class="k2"></i>Size: its weight in the prediction</li><li><i class="k3"></i>Thread: a strong connection, lit by the signal it carries</li></ul></div>
+  </div>
+
+  <div class="scope">
+    <div class="names"><span>Input</span><span class="t">True series</span><span class="p" id="predName">Prediction</span></div>
+    <canvas id="scope" role="img" aria-label="Input, true series and prediction over the last steps"></canvas>
+  </div>
 </section>
 
 <section class="routes">
-  <h2>Five routes to try</h2>
+  <h2 id="routes-title">Five experiments to try</h2>
   <ol id="routes"></ol>
 </section>
 
 <section class="results">
-  <h2>Twenty lakes for each point</h2>
-  <p class="lead">One draw can be lucky. The study repeats each experiment with 20 random networks. Here are the averages, with 95% intervals.</p>
+  <h2 id="results-title">Averages over 20 networks</h2>
+  <p class="lead">One draw can be lucky. The study repeats each experiment with 20 random networks. The bands are 95% intervals.</p>
   <div class="two">
     <figure>
       <h3>Which size is enough?</h3>
-      <div class="opts" id="sizeTabs" role="group" aria-label="Series"></div>
+      <div class="tabs" id="sizeTabs" role="group" aria-label="Series"></div>
       <svg id="chartSize" role="img" aria-label="Test error against the number of neurons"></svg>
       <figcaption id="capSize"></figcaption>
     </figure>
@@ -86,13 +94,13 @@
 </section>
 
 <section class="notes">
-  <div><h2>What is computed here</h2>
+  <div><h2 id="model-title">What is computed here</h2>
     <p class="eq">x<sub>t</sub> = (A<sub>0</sub> + z<sub>t</sub> A<sub>1</sub>) x<sub>t−1</sub> + b<sub>0</sub> + z<sub>t</sub> b<sub>1</sub> + z<sub>t</sub>² b<sub>2</sub></p>
     <dl>
       <dt>z<sub>t</sub></dt><dd>the input, a random number between −1 and 1</dd>
-      <dt>x<sub>t</sub></dt><dd>the state: one number per neuron. Its values make the depth of the lake</dd>
+      <dt>x<sub>t</sub></dt><dd>the state: one number per neuron, shown by its light</dd>
       <dt>A<sub>0</sub>, A<sub>1</sub>, b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub></dt><dd>drawn at random, then fixed. In the linear network, only A<sub>0</sub> and b<sub>1</sub> remain</dd>
-      <dt>Total gain</dt><dd>the sum of the largest singular values of A<sub>0</sub> and A<sub>1</sub>. Below 1, the lake forgets its initial state</dd>
+      <dt>Total gain</dt><dd>the sum of the largest singular values of A<sub>0</sub> and A<sub>1</sub>. Below 1, the network forgets its initial state</dd>
       <dt>Prediction</dt><dd>a weighted sum of the neurons. The weights are found by ridge regression on up to 5,000 steps</dd>
       <dt>Error</dt><dd>mean squared error on 2,000 new steps, divided by the variance of the series: 0 is perfect, 1 is no better than a constant</dd>
     </dl>
@@ -108,7 +116,6 @@
   </div>
 </section>
 </main>
-<script src="core.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

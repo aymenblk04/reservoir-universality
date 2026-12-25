@@ -161,7 +161,15 @@ function* experiment(c, Ttrain = 5000, Teval = 2000) { // yields after the draw,
 }
 
 // ---------------------------------------------------------------- web worker
-const SHOWN = 64, WINDOW = 400;
+const SHOWN = 320, WINDOW = 400;
+function threads({ N, A }) { // the strongest connections j -> i of each neuron, with their coefficient in every A_k
+  const from = [], to = [], coef = [], m = Math.min(N - 1, N <= 80 ? 3 : 2);
+  for (let i = 0; i < N; i++) {
+    const s = Array.from({ length: N }, (_, j) => j === i ? -1 : A.reduce((a, M) => a + Math.abs(M[i * N + j]), 0));
+    [...s.keys()].sort((a, b) => s[b] - s[a]).slice(0, m).forEach(j => { from.push(j); to.push(i); coef.push(A.map(M => M[i * N + j])); });
+  }
+  return { from, to, coef };
+}
 if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) {
   let job = 0, cur = null;
   const shownStates = X => { const k = Math.min(SHOWN, cur.n - 1), S = new Float32Array(WINDOW * k); for (let t = 0; t < WINDOW; t++) for (let i = 0; i < k; i++) S[t * k + i] = X[t * cur.n + i]; return S; };
@@ -169,7 +177,7 @@ if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScop
     if (m.type === "run") {
       const id = ++job;
       for (const e of experiment(m.config)) {
-        if (e.type === "ready") { cur = { ...e, live: Float64Array.from(e.Xte.subarray(0, WINDOW * e.n)) }; postMessage({ type: "ready", id: m.id, z: e.te.z.slice(0, WINDOW), y: e.te.y.slice(0, WINDOW), S: shownStates(e.Xte), k: Math.min(SHOWN, e.n - 1), bound: e.bound }); }
+        if (e.type === "ready") { cur = { ...e, live: Float64Array.from(e.Xte.subarray(0, WINDOW * e.n)) }; postMessage({ type: "ready", id: m.id, z: e.te.z.slice(0, WINDOW), y: e.te.y.slice(0, WINDOW), S: shownStates(e.Xte), k: Math.min(SHOWN, e.n - 1), bound: e.bound, threads: threads(e.res) }); }
         else if (e.type === "fit") { cur.W = e.W; postMessage({ type: "fit", id: m.id, T: e.T, lambda: e.lambda, train: e.train, test: e.test, W: e.W, p: predict(cur.Xte, e.W, cur.n, 0, WINDOW) }); }
         else postMessage({ type: "diverged", id: m.id });
         await new Promise(r => setTimeout(r)); if (id !== job) return; // a newer run has started
