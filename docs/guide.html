@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservoir: the guide</title>
+<meta name="description" content="How a random network can learn, step by step, with figures to play with. In English and in French.">
+<meta property="og:image" content="https://aymenblk04.github.io/reservoir-universality/preview.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="guide.css">
+</head>
+<body class="guide" data-design="orbit">
+<header class="bar"><strong><a href="./">Reservoir</a></strong><div class="designs" role="group" aria-label="Design"><span>Design</span></div><div class="langs" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="fr">Français</button></div></header>
+<main>
+<section class="open">
+  <h1><span lang="en">How a random network learns</span><span lang="fr">Comment un réseau au hasard apprend</span></h1>
+  <div>
+    <p lang="en">Seven steps, from a single neuron to the theorem. Every figure is computed in your browser: move the sliders and watch what changes.</p>
+    <p lang="fr">Sept étapes, d’un seul neurone jusqu’au théorème. Chaque figure est calculée dans ton navigateur : bouge les curseurs et regarde ce qui change.</p>
+    <p lang="en">No knowledge of neural networks is needed. Each symbol is explained when it first appears.</p>
+    <p lang="fr">Pas besoin de connaître les réseaux de neurones. Chaque symbole est expliqué quand il apparaît.</p>
+  </div>
+</section>
+
+<section class="stepbox" id="game">
+  <div class="txt">
+    <h2><b>1</b><span lang="en">Two series, one hidden rule</span><span lang="fr">Deux séries, une règle cachée</span></h2>
+    <div lang="en">
+      <p>At each step t, a number <em>z<sub>t</sub></em> between −1 and 1 arrives: the <em>input</em>. It is drawn at random. A hidden rule turns the inputs into a second series, <em>y<sub>t</sub></em>.</p>
+      <p>The rule used here is GARCH, a model of the volatility of financial markets. A large input, up or down, makes y rise. Then y comes back down slowly.</p>
+      <p>Drag a bar. All the values of y that follow change, a little less at each step.</p>
+      <p class="keep">The game: from the inputs alone, find y. That takes a memory, because y depends on the past.</p>
+    </div>
+    <div lang="fr">
+      <p>À chaque instant t arrive un nombre <em>z<sub>t</sub></em> entre −1 et 1 : l’<em>entrée</em>. Il est tiré au hasard. Une règle cachée transforme les entrées en une deuxième série, <em>y<sub>t</sub></em>.</p>
+      <p>La règle utilisée ici est GARCH, un modèle de la volatilité des marchés financiers. Une grande entrée, vers le haut ou vers le bas, fait monter y. Ensuite, y redescend lentement.</p>
+      <p>Tire une barre avec la souris. Toutes les valeurs de y qui suivent changent, un peu moins à chaque instant.</p>
+      <p class="keep">Le jeu : retrouver y à partir des entrées seules. Il faut une mémoire, parce que y dépend du passé.</p>
+    </div>
+  </div>
+  <div class="play"><canvas id="cGame" class="drag" role="img" aria-label="Inputs as bars, and the series y"></canvas>
+    <div class="row"><button type="button" id="gameShock"><span lang="en">Five strong inputs from step 20</span><span lang="fr">Cinq fortes entrées dès l’instant 20</span></button><button type="button" id="gameNew"><span lang="en">New inputs</span><span lang="fr">Nouvelles entrées</span></button></div>
+    <p class="say" id="sGame" aria-live="polite"></p></div>
+</section>
+
+<section class="stepbox" id="memory">
+  <div class="txt">
+    <h2><b>2</b><span lang="en">One neuron remembers</span><span lang="fr">Un neurone se souvient</span></h2>
+    <div lang="en">
+      <p>A neuron holds one number, its <em>state</em> x<sub>t</sub>. At each step it keeps a fraction a of its previous state and adds the input:</p>
+      <p class="eq">x<sub>t</sub> = a x<sub>t−1</sub> + z<sub>t</sub></p>
+      <p>The number a sets the memory. With a = 0.5, an input is worth half as much one step later, a quarter two steps later. With a = 0.9 it lasts much longer.</p>
+      <p>The two curves receive the same inputs but start from different states. Below a = 1 they meet: the neuron has forgotten where it started. At a = 1 they never do. Above, they move apart.</p>
+      <p class="keep">A useful memory fades. After a while the state must depend on the inputs only. This is called the echo state property.</p>
+    </div>
+    <div lang="fr">
+      <p>Un neurone contient un nombre, son <em>état</em> x<sub>t</sub>. À chaque instant, il garde une fraction a de son état précédent et ajoute l’entrée :</p>
+      <p class="eq">x<sub>t</sub> = a x<sub>t−1</sub> + z<sub>t</sub></p>
+      <p>Le nombre a règle la mémoire. Avec a = 0,5, une entrée compte deux fois moins un instant plus tard, quatre fois moins deux instants plus tard. Avec a = 0,9, elle dure bien plus longtemps.</p>
+      <p>Les deux courbes reçoivent les mêmes entrées mais partent de deux états différents. Si a est plus petit que 1, elles se rejoignent : le neurone a oublié son départ. À a = 1, elles ne se rejoignent jamais. Au-dessus, elles s’éloignent.</p>
+      <p class="keep">Une bonne mémoire s’efface. Après un moment, l’état ne doit dépendre que des entrées. C’est la propriété d’état d’écho.</p>
+    </div>
+  </div>
+  <div class="play"><canvas id="cMem" role="img" aria-label="Two trajectories of one neuron with the same inputs"></canvas>
+    <div class="row"><label class="slide"><span><span lang="en">Fraction kept, a</span><span lang="fr">Fraction gardée, a</span> <output id="oA"></output></span><input type="range" id="a" min="0" max="1.05" step="0.05" value="0.8"></label></div>
+    <p class="say" id="sMem" aria-live="polite"></p></div>
+</section>
+
+<section class="stepbox" id="many">
+  <div class="txt">
+    <h2><b>3</b><span lang="en">Many neurons, connected at random</span><span lang="fr">Beaucoup de neurones, reliés au hasard</span></h2>
+    <div lang="en">
+      <p>One neuron remembers in one way only. So take N of them and connect them. The state x<sub>t</sub> is now a list of N numbers, and a is replaced by a table of connections A, with a list c that says how much of the input each neuron receives:</p>
+      <p class="eq">x<sub>t</sub> = A x<sub>t−1</sub> + c z<sub>t</sub></p>
+      <p>A and c are drawn at random, once, and never changed. This is the <em>reservoir</em>. The role of a is played by the <em>gain</em> of A: the most it can stretch a state. It is set to 0.9.</p>
+      <p>Each line is one neuron. All of them receive the same inputs, and each one tells the past in its own way.</p>
+      <p class="keep">The reservoir knows nothing about y. It only turns the past into many different curves.</p>
+    </div>
+    <div lang="fr">
+      <p>Un neurone ne se souvient que d’une seule façon. On en prend donc N et on les relie. L’état x<sub>t</sub> devient une liste de N nombres, et a est remplacé par un tableau de connexions A, avec une liste c qui dit combien chaque neurone reçoit de l’entrée :</p>
+      <p class="eq">x<sub>t</sub> = A x<sub>t−1</sub> + c z<sub>t</sub></p>
+      <p>A et c sont tirés au hasard, une fois, puis ne changent plus. C’est le <em>réservoir</em>. Le rôle de a est joué par le <em>gain</em> de A : l’étirement maximal qu’il peut donner à un état. Il est fixé à 0,9.</p>
+      <p>Chaque ligne est un neurone. Tous reçoivent les mêmes entrées, et chacun raconte le passé à sa façon.</p>
+      <p class="keep">Le réservoir ne sait rien de y. Il transforme seulement le passé en beaucoup de courbes différentes.</p>
+    </div>
+  </div>
+  <div class="play"><canvas id="cMany" role="img" aria-label="The states of twelve neurons"></canvas>
+    <div class="row"><button type="button" id="manyNew"><span lang="en">Draw other connections</span><span lang="fr">Tirer d’autres connexions</span></button></div></div>
+</section>
+
+<section class="stepbox" id="reading">
+  <div class="txt">
+    <h2><b>4</b><span lang="en">Learning is choosing weights</span><span lang="fr">Apprendre, c’est choisir des poids</span></h2>
+    <div lang="en">
+      <p>The prediction ŷ<sub>t</sub> is a weighted sum of the neurons. Each neuron i gets a <em>weight</em> w<sub>i</sub>, and there is a constant w<sub>0</sub>:</p>
+      <p class="eq">ŷ<sub>t</sub> = w<sub>0</sub> + w<sub>1</sub> x<sub>t,1</sub> + … + w<sub>N</sub> x<sub>t,N</sub></p>
+      <p>Only the weights are learned. Try it by hand with three neurons: bring the coloured curve onto the grey one. Then let the computer do it. It solves one linear system, in an instant.</p>
+      <p>The <em>error</em> is the mean squared gap between ŷ and y, divided by the variance of y. At 0 the prediction is perfect. At 1 it is no better than always answering the mean. The study says “learned” below 0.05.</p>
+      <p class="keep">All the learning is here. The connections were never touched.</p>
+    </div>
+    <div lang="fr">
+      <p>La prédiction ŷ<sub>t</sub> est une somme pondérée des neurones. Chaque neurone i reçoit un <em>poids</em> w<sub>i</sub>, et il y a une constante w<sub>0</sub> :</p>
+      <p class="eq">ŷ<sub>t</sub> = w<sub>0</sub> + w<sub>1</sub> x<sub>t,1</sub> + … + w<sub>N</sub> x<sub>t,N</sub></p>
+      <p>Seuls les poids sont appris. Essaie à la main avec trois neurones : amène la courbe colorée sur la grise. Ensuite, laisse faire l’ordinateur. Il résout un seul système linéaire, en un instant.</p>
+      <p>L’<em>erreur</em> est l’écart quadratique moyen entre ŷ et y, divisé par la variance de y. À 0, la prédiction est parfaite. À 1, elle ne vaut pas mieux que répondre toujours la moyenne. L’étude dit « appris » en dessous de 0,05.</p>
+      <p class="keep">Tout l’apprentissage est là. Les connexions n’ont jamais été touchées.</p>
+    </div>
+  </div>
+  <div class="play"><canvas id="cRead" role="img" aria-label="The true series and the weighted sum of three neurons"></canvas>
+    <div class="row"><label class="slide"><span><span>w<sub>1</sub></span> <output></output></span><input type="range" class="w" min="-6" max="6" step="0.1" value="0"></label><label class="slide"><span><span>w<sub>2</sub></span> <output></output></span><input type="range" class="w" min="-6" max="6" step="0.1" value="0"></label><label class="slide"><span><span>w<sub>3</sub></span> <output></output></span><input type="range" class="w" min="-6" max="6" step="0.1" value="0"></label></div>
+    <div class="row"><button type="button" id="readBest"><span lang="en">Find the best weights</span><span lang="fr">Trouver les meilleurs poids</span></button><button type="button" id="readZero"><span lang="en">Back to zero</span><span lang="fr">Remettre à zéro</span></button></div>
+    <p class="say" id="sRead" aria-live="polite"></p></div>
+</section>
+
+<section class="stepbox" id="multiply">
+  <div class="txt">
+    <h2><b>5</b><span lang="en">The network must be able to multiply</span><span lang="fr">Le réseau doit savoir multiplier</span></h2>
+    <div lang="en">
+      <p>Back to GARCH. The network of step 3 only adds: it is <em>linear</em>. Its answer to an input z is a straight line, so if +1 makes it rise, −1 makes it fall. GARCH needs both to make it rise. The best line is flat: the error stays around 1, whatever the size.</p>
+      <p>The <em>state-affine</em> network has a second table of connections, A<sub>1</sub>, multiplied by the input:</p>
+      <p class="eq">x<sub>t</sub> = (A<sub>0</sub> + z<sub>t</sub> A<sub>1</sub>) x<sub>t−1</sub> + b<sub>0</sub> + z<sub>t</sub> b<sub>1</sub> + z<sub>t</sub>² b<sub>2</sub></p>
+      <p>The input now changes how the neurons talk to each other, and the lists b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub> let it enter with its square. All of them are random and fixed.</p>
+      <p class="keep">On the right, the past is frozen and only the last input varies: a curve is possible for one network, not for the other.</p>
+    </div>
+    <div lang="fr">
+      <p>Retour à GARCH. Le réseau de l’étape 3 ne fait qu’additionner : il est <em>linéaire</em>. Sa réponse à une entrée z est une droite. Si +1 le fait monter, −1 le fait descendre. Or GARCH doit monter dans les deux cas. La meilleure droite est plate : l’erreur reste autour de 1, quelle que soit la taille.</p>
+      <p>Le réseau <em>state-affine</em> (affine en l’état) a un deuxième tableau de connexions, A<sub>1</sub>, multiplié par l’entrée :</p>
+      <p class="eq">x<sub>t</sub> = (A<sub>0</sub> + z<sub>t</sub> A<sub>1</sub>) x<sub>t−1</sub> + b<sub>0</sub> + z<sub>t</sub> b<sub>1</sub> + z<sub>t</sub>² b<sub>2</sub></p>
+      <p>L’entrée change maintenant la façon dont les neurones se parlent, et les listes b<sub>0</sub>, b<sub>1</sub>, b<sub>2</sub> la font aussi entrer au carré. Tout est aléatoire et fixé.</p>
+      <p class="keep">À droite, le passé est figé et seule la dernière entrée varie : un réseau peut répondre par une courbe, l’autre non.</p>
+    </div>
+  </div>
+  <div class="play"><div class="pair"><canvas id="cMul" role="img" aria-label="GARCH series and prediction"></canvas><canvas id="cReply" role="img" aria-label="Answer to the last input"></canvas></div>
+    <div class="row"><div class="seg"><label><input type="radio" name="gm" value="linear" checked><span lang="en">Linear</span><span lang="fr">Linéaire</span></label><label><input type="radio" name="gm" value="sas"><span>State-affine</span></label></div><label class="slide"><span><span lang="en">Neurons, N</span><span lang="fr">Neurones, N</span> <output id="oGN"></output></span><input type="range" id="gN" min="0" max="5" step="1" value="3"></label></div>
+    <p class="say" id="sMul" aria-live="polite"></p></div>
+</section>
+
+<section class="stepbox" id="sine">
+  <div class="txt">
+    <h2><b>6</b><span lang="en">The sine, or how to make it hard</span><span lang="fr">Le sinus, ou comment rendre la tâche difficile</span></h2>
+    <div lang="en">
+      <p>Let u<sub>t</sub> be the state of one neuron with a = 0.8: a running sum of the inputs. The series to find is</p>
+      <p class="eq">y<sub>t</sub> = sin(ω u<sub>t</sub>)</p>
+      <p>The number ω (omega) is the <em>frequency</em>. A small ω gives almost a straight line, which is easy. A large ω makes y go up and down many times while u moves a little.</p>
+      <p>Each point is one instant: across, the value of u; up, what the network answers. It has 80 neurons. The points should lie on the curve.</p>
+      <p class="keep">When ω grows, the points leave the curve and gather around 0. The network gives up and answers the mean.</p>
+    </div>
+    <div lang="fr">
+      <p>Appelons u<sub>t</sub> l’état d’un neurone avec a = 0,8 : une somme des entrées qui oublie peu à peu. La série à trouver est</p>
+      <p class="eq">y<sub>t</sub> = sin(ω u<sub>t</sub>)</p>
+      <p>Le nombre ω (oméga) est la <em>fréquence</em>. Un petit ω donne presque une droite, c’est facile. Un grand ω fait monter et descendre y plusieurs fois pendant que u bouge à peine.</p>
+      <p>Chaque point est un instant : en largeur, la valeur de u ; en hauteur, ce que répond le réseau. Il a 80 neurones. Les points devraient être sur la courbe.</p>
+      <p class="keep">Quand ω augmente, les points quittent la courbe et se regroupent autour de 0. Le réseau abandonne et répond la moyenne.</p>
+    </div>
+  </div>
+  <div class="play"><canvas id="cSin" role="img" aria-label="Predictions against u, and the curve sin(ωu)"></canvas>
+    <div class="row"><label class="slide"><span><span lang="en">Frequency, ω</span><span lang="fr">Fréquence, ω</span> <output id="oW"></output></span><input type="range" id="w" min="0.5" max="3" step="0.25" value="0.5"></label></div>
+    <p class="say" id="sSin" aria-live="polite"></p></div>
+</section>
+
+<section class="stepbox" id="theorem">
+  <div class="txt"><h2><b>7</b><span lang="en">What the theorem promises</span><span lang="fr">Ce que promet le théorème</span></h2>
+    <div lang="en">
+      <p>Grigoryeva and Ortega proved in 2018 that state-affine networks can come <em>as close as you want</em> to any rule that forgets its past slowly and without jumps, if they may use more neurons and higher powers of z. The sine is one of them, for every ω.</p>
+      <p>So why does step 6 fail? The theorem says that a good network <em>exists</em>. It does not say that a network drawn at random is one. The dashed curve is the smallest error a network with the formula of step 5 can reach, computed exactly. The grey curve is what random networks do.</p>
+      <p>An experiment in between: keep the random connections, but tune five numbers, the sizes of A<sub>0</sub>, A<sub>1</sub>, b<sub>0</sub>, b<sub>1</sub> and b<sub>2</sub>. The error drops for each of the 20 networks and for every ω. The slow sine, ω = 1, is now learned. The fast ones are not: at ω = 2, the error goes from 0.78 to 0.45, and 0.04 is possible.</p>
+      <p class="keep">Five numbers help a lot, and are not enough. With 160 neurons, the rest of the gap comes from the random connections themselves or from the size of the network.</p>
+    </div>
+    <div lang="fr">
+      <p>Grigoryeva et Ortega ont démontré en 2018 que les réseaux state-affine peuvent s’approcher <em>autant qu’on veut</em> de toute règle qui oublie son passé peu à peu et sans saut, si on leur permet plus de neurones et des puissances de z plus élevées. Le sinus en fait partie, pour tout ω.</p>
+      <p>Alors pourquoi l’étape 6 échoue-t-elle ? Le théorème dit qu’un bon réseau <em>existe</em>. Il ne dit pas qu’un réseau tiré au hasard en est un. La courbe en pointillé est la plus petite erreur possible pour un réseau qui suit la formule de l’étape 5, calculée exactement. La courbe grise est ce que font les réseaux au hasard.</p>
+      <p>Une expérience entre les deux : garder les connexions au hasard, mais régler cinq nombres, les tailles de A<sub>0</sub>, A<sub>1</sub>, b<sub>0</sub>, b<sub>1</sub> et b<sub>2</sub>. L’erreur baisse pour chacun des 20 réseaux et pour chaque ω. Le sinus lent, ω = 1, est maintenant appris. Les rapides, non : à ω = 2, l’erreur passe de 0,78 à 0,45, alors que 0,04 est possible.</p>
+      <p class="keep">Cinq nombres aident beaucoup, et ne suffisent pas. Avec 160 neurones, le reste de l’écart vient des connexions au hasard elles-mêmes, ou de la taille du réseau.</p>
+    </div>
+  </div>
+  <div class="play"><canvas id="cThm" role="img" aria-label="Error against the frequency: random network, tuned scales, and the limit"></canvas><p class="say"><span lang="en">Averages over 20 networks of 160 neurons.</span><span lang="fr">Moyennes sur 20 réseaux de 160 neurones.</span></p></div>
+</section>
+
+<section class="stepbox" id="screen">
+  <div class="txt"><h2><span lang="en">You can now read the main page</span><span lang="fr">Tu peux maintenant lire la page principale</span></h2>
+    <p lang="en">Everything on it is one of the seven steps, live.</p><p lang="fr">Tout ce qu’elle montre est l’une des sept étapes, en direct.</p>
+    <a class="goplay" href="./"><span lang="en">Open the simulator</span><span lang="fr">Ouvrir le simulateur</span></a></div>
+  <ul class="read" lang="en"><li><b>Points of the network</b>The neurons. Bright (or high, in the Paper design) means a large state x.</li><li><b>Size of a point</b>How much its weight counts in the prediction.</li><li><b>Threads</b>The strongest connections. They light up with the signal they carry.</li><li><b>Dots on the left and right</b>The inputs z arriving, and y with its prediction leaving.</li><li><b>Big number</b>The error on 2,000 new steps, never seen during learning.</li><li><b>Curve below it</b>The same error, as the network reads more and more data.</li><li><b>Total gain</b>The a of step 2, for the whole network. Above 1, forgetting is no longer guaranteed.</li><li><b>Click a neuron</b>You disturb its state. Watch the network forget it, as in step 2.</li></ul>
+  <ul class="read" lang="fr"><li><b>Points du réseau</b>Les neurones. Lumineux (ou haut, dans le design Paper) veut dire un grand état x.</li><li><b>Taille d’un point</b>Ce que son poids compte dans la prédiction.</li><li><b>Fils</b>Les connexions les plus fortes. Elles s’allument avec le signal qu’elles portent.</li><li><b>Billes à gauche et à droite</b>Les entrées z qui arrivent, et y avec sa prédiction qui sortent.</li><li><b>Grand nombre (Error)</b>L’erreur sur 2 000 nouveaux instants, jamais vus pendant l’apprentissage.</li><li><b>Courbe en dessous</b>La même erreur, quand le réseau lit de plus en plus de données.</li><li><b>Total gain</b>Le a de l’étape 2, pour tout le réseau. Au-dessus de 1, l’oubli n’est plus garanti.</li><li><b>Clic sur un neurone</b>Tu déranges son état. Regarde le réseau l’oublier, comme à l’étape 2.</li></ul>
+</section>
+</main>
+<script src="core.js"></script>
+<script type="module" src="guide.js"></script>
+</body>
+</html>

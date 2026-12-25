@@ -1,0 +1,18 @@
+/* The guide: one step = a text and a figure to play with. Colours and fonts come from style.css. */
+html[lang=fr] [lang=en],html[lang=en] [lang=fr]{display:none!important}
+.guide .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding-inline:var(--pad)}.guide .bar strong a{padding:0}
+.langs{display:flex;gap:2px}.langs button{border:0;padding:6px 8px;font-weight:400;color:var(--soft)}
+.guide main{max-width:1320px;margin:0 auto;padding:0 var(--pad) 110px}
+.open{padding:clamp(56px,9vw,120px) 0 clamp(40px,6vw,76px);display:grid;grid-template-columns:1.25fr 1fr;gap:28px clamp(28px,6vw,96px);align-items:end}
+.open h1{font-size:clamp(2.5rem,5.6vw,5rem);line-height:1;max-width:12ch}.open p{color:var(--soft);font-size:18px;max-width:34rem}.open p+p{margin-top:14px}
+.stepbox{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:24px clamp(28px,5vw,80px);padding:clamp(48px,6vw,84px) 0;border-top:1px solid var(--line);scroll-margin-top:52px}
+.stepbox h2{font-size:clamp(1.7rem,2.7vw,2.4rem);margin-bottom:18px}.stepbox h2 b{font:400 .5em "Geist Mono",monospace;color:var(--on);display:block;margin-bottom:10px;letter-spacing:0}
+.txt p{color:var(--soft);max-width:36rem}.txt p+p,.txt .eq+p{margin-top:14px}.txt .eq{margin:18px 0;font-size:clamp(.82rem,1.08vw,1rem)}.txt em{font-style:normal;color:var(--ink);font-weight:500}
+.keep{border-top:1px solid var(--on);padding-top:12px;margin-top:22px!important;color:var(--ink)!important}
+.play{min-width:0;align-self:start;position:sticky;top:76px}.play canvas{display:block;width:100%;height:340px}.play canvas.low{height:230px}.play .drag{cursor:ns-resize;touch-action:pan-x}
+.row{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:16px}.row .slide{flex:1 1 200px;margin:0}.row .seg{flex:0 1 280px}.say{margin-top:14px;font-size:16px;color:var(--ink);min-height:3em}
+.slide span span{display:inline}.say b{font-family:"Geist Mono",monospace;font-weight:500;color:var(--on)}.pair{display:grid;grid-template-columns:3fr 2fr;gap:24px}
+.read{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.read li{border-top:1px solid var(--line);padding:14px 0;color:var(--soft)}.read b{color:var(--ink);font-weight:500;display:block}
+.goplay{display:inline-block;margin-top:26px;background:var(--on);color:var(--on-ink);font-weight:500;padding:12px 18px;border-radius:4px;text-decoration:none}[data-design=paper] .goplay{border-radius:0}
+@media (max-width:900px){.open,.stepbox,.pair,.read{grid-template-columns:minmax(0,1fr)}.play{position:static}.play canvas{height:290px}}
+@media (max-width:700px){.guide .bar{position:static}.guide .bar nav a{display:none!important}}
