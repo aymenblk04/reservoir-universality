@@ -1,10 +1,11 @@
 import numpy as np
+import pandas as pd
 import pytest
 
 from src import targets as T
 from src.reservoirs import SAS, smax
-from src.runner import make_reservoir
-from src.theory import sin_bound_degree, sin_bound_linear, sin_variance
+from src.runner import ROOT, make_reservoir
+from src.theory import sin_bound_linear, sin_bound_sas, sin_variance
 
 
 def test_sinw_matches_the_two_existing_sines():
@@ -22,23 +23,34 @@ def test_sin_variance_and_linear_bound(omega):
     assert np.isclose(np.var(e) / np.var(y[40:]), sin_bound_linear(omega), atol=0.01)
 
 
-def test_degree_bound_on_two_inputs(monkeypatch):
-    # with two inputs only, compare with a direct least squares fit on all monomials z0^a z1^b, a, b <= 2
+@pytest.mark.parametrize("dp, dq", [(1, 2), (2, 2), (2, 3)])
+def test_sas_bound_on_three_inputs(monkeypatch, dp, dq):
+    # with three inputs only, compare with a least squares fit on all the monomials that a SAS of these degrees can produce
     import src.theory as th
-    monkeypatch.setattr(th, "J", 2)
-    g, w = np.polynomial.legendre.leggauss(40)
-    a, b = (v.ravel() for v in np.meshgrid(g, g))
-    W = np.sqrt(np.outer(w, w).ravel() / 4)
-    y = np.sin(3 * (a + 0.8 * b))
-    X = np.column_stack([a ** i * b ** j for i in range(3) for j in range(3)])
+    monkeypatch.setattr(th, "J", 3)
+    g, w = np.polynomial.legendre.leggauss(16)
+    Z = np.stack([v.ravel() for v in np.meshgrid(g, g, g, indexing="ij")], 1)
+    W = np.sqrt(np.einsum("i,j,k->ijk", w, w, w).ravel() / 8)
+    y = np.sin(2 * Z @ [1, 0.8, 0.64])
+    X = []
+    for J in range(3):  # p(z_0) ... p(z_{-J+1}) q(z_{-J})
+        for k in np.ndindex(*[dp + 1] * J, dq + 1):
+            X.append(np.prod(Z[:, :J + 1] ** np.array(k), axis=1))
+    X = np.column_stack(X)
     e = W * y - (W[:, None] * X) @ np.linalg.lstsq(W[:, None] * X, W * y, rcond=None)[0]
-    assert np.isclose((e @ e) / ((W * y) @ (W * y)), sin_bound_degree(3.0, 2), atol=1e-10)
+    assert np.isclose((e @ e) / ((W * y) @ (W * y)), sin_bound_sas(2.0, dp, dq), atol=1e-10)
 
 
 def test_bounds_are_ordered():
     for w in (0.5, 1, 2, 3):
-        b = [sin_bound_linear(w)] + [sin_bound_degree(w, d) for d in (1, 2, 5, 25)]
+        b = [sin_bound_linear(w)] + [sin_bound_sas(w, *d) for d in ((1, 1), (1, 2), (2, 2), (4, 5), (25, 25))]
         assert all(x >= y - 1e-12 for x, y in zip(b, b[1:])) and abs(b[-1]) < 1e-8
+
+
+def test_no_reservoir_beats_the_bound():
+    d = pd.read_csv(ROOT / "results" / "e12_scales.csv")
+    for w in (1, 1.5, 2, 2.5, 3):
+        assert d[d.target == f"SINW_{w:g}"].nmse_test.min() > 0.95 * sin_bound_sas(w, 1, 2)  # 5%: finite test series
 
 
 def test_share_of_a1():

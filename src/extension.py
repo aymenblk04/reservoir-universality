@@ -6,7 +6,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 from .clear_figures import gm, read
 from .plotstyle import plot_with_ci, plt, save
 from .runner import paths
-from .theory import sin_bound_degree, sin_bound_linear
+from .theory import sin_bound_linear, sin_bound_sas
 
 EMBER, ICE, INK, MUTED, RAMP = "#d9541a", "#2b7fc0", "#191c22", "#59616f", ("#f0a27c", "", "#a83808")  # the colours of the web page, darker for paper
 NAMES = {"GARCH": "GARCH", "NARMA10": "NARMA10", "SETAR_STATE": "state threshold", "SIN1": r"$\sin(u_t)$", "SIN": r"$\sin(3u_t)$"}
@@ -37,7 +37,7 @@ def fig_frequency(cfg):
     d, g = d[d.N == cfg["e9_N"][-1]], np.linspace(W[0], W[-1], 100)
     fig, axs = plt.subplots(1, 3, figsize=(6.3, 2.0), sharey=True)
     for i, (ax, m, t, b) in enumerate(zip(axs, ["lin", "sas_d1", "sas_p4q5"], ["linear", "SAS, degrees (1, 2)", "SAS, degrees (4, 5)"],
-                                          [sin_bound_linear, lambda w: sin_bound_degree(w, 2), lambda w: sin_bound_degree(w, 5)])):
+                                          [sin_bound_linear, lambda w: sin_bound_sas(w, 1, 2), lambda w: sin_bound_sas(w, 4, 5)])):
         plot_with_ci(ax, W, *gm(cfg, d, "omega", W, model=m), color=ICE if m == "lin" else EMBER, hollow=m == "lin")
         ax.plot(g, [max(b(w), 1e-12) for w in g], "--", color=INK, lw=0.9)
         _axes(ax, i == 0, 5e-4); ax.set_xlabel(r"$\omega$"); ax.set_title(t, fontsize=9, loc="left"); ax.set_xticks([1, 2, 3])
@@ -75,8 +75,8 @@ def table(cfg):
          r" & \multicolumn{2}{c}{Linear} & \multicolumn{2}{c}{SAS, degrees $(1,2)$} & \multicolumn{2}{c}{SAS, degrees $(4,5)$} \\",
          r"$\omega$ & observed & smallest & observed & smallest & observed & smallest \\", r"\midrule"]
     for i, w in enumerate(W):
-        L.append(f"{w:g} & {fmt(y['lin'][i])} & {fmt(sin_bound_linear(w))} & {fmt(y['sas_d1'][i])} & {fmt(sin_bound_degree(w, 2))} & "
-                 f"{fmt(y['sas_p4q5'][i])} & {fmt(sin_bound_degree(w, 5))} \\\\")
+        L.append(f"{w:g} & {fmt(y['lin'][i])} & {fmt(sin_bound_linear(w))} & {fmt(y['sas_d1'][i])} & {fmt(sin_bound_sas(w, 1, 2))} & "
+                 f"{fmt(y['sas_p4q5'][i])} & {fmt(sin_bound_sas(w, 4, 5))} \\\\")
     (paths(cfg)["report"] / "extension_table.tex").write_text("\n".join(L + [r"\bottomrule", r"\end{tabular}"]) + "\n")
 
 
@@ -85,8 +85,8 @@ def numbers(cfg):
     d, W = e9(cfg), cfg["e9_omega"]
     d = d[d.N == cfg["e9_N"][-1]]
     s, h = gm(cfg, d, "omega", W, model="sas_d1")[0], gm(cfg, d, "omega", W, model="sas_p4q5")[0]
-    m.update(extSasOne=fmt(s[W.index(1)]), extSasTwo=fmt(s[W.index(2)]), extSasThree=fmt(s[W.index(3)]), extHighTwo=fmt(h[W.index(2)]),
-             extBoundOne=fmt(sin_bound_degree(1, 2)), extBoundTwo=fmt(sin_bound_degree(2, 2)), extBoundThree=fmt(sin_bound_degree(3, 2)))
+    m.update(extHighThree=fmt(h[W.index(3)]), extHighBoundThree=fmt(sin_bound_sas(3, 4, 5)), extSasOne=fmt(s[W.index(1)]), extSasTwo=fmt(s[W.index(2)]), extSasThree=fmt(s[W.index(3)]), extHighTwo=fmt(h[W.index(2)]),
+             extBoundOne=fmt(sin_bound_sas(1, 1, 2)), extBoundTwo=fmt(sin_bound_sas(2, 1, 2)), extBoundThree=fmt(sin_bound_sas(3, 1, 2)))
     d, S = read(cfg, "e10_draw.csv"), cfg["e10_share"]
     y = {t: gm(cfg, d, "share", S, target=t, N=cfg["e10_N"][-1])[0] for t in NAMES}
     for t, k in (("NARMA10", "Narma"), ("SIN1", "SinOne"), ("GARCH", "Garch"), ("SETAR_STATE", "State"), ("SIN", "SinThree")):
