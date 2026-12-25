@@ -9,6 +9,8 @@ readouts using non-homogeneous state-affine systems*
 
 - **Play with it**: [aymenblk04.github.io/reservoir-universality](https://aymenblk04.github.io/reservoir-universality/),
   a reservoir that learns in the browser.
+- **Understand it**: [the guide](https://aymenblk04.github.io/reservoir-universality/guide.html),
+  seven steps with figures to play with, in English and in French.
 - **Report**: [`report/report.pdf`](report/report.pdf), notes on the paper with
   complete proofs.
 - **Code**: the simulations of Appendix A.
@@ -94,6 +96,13 @@ products of inputs depends on the target. No balance makes sin(3u) learnable.
 in the report, the error decreases by at most 11%. The limit is the reservoir,
 not the estimation of the readout.
 
+**Can a few settings replace full training?** (`e12`) In part. The random
+directions are kept and only five numbers are tuned: the sizes of the two
+matrices and of the three input vectors. With 160 neurons, the error decreases
+on every target and for each of the 20 draws: 0.071 to 0.022 on NARMA10, 0.098 to
+0.038 on sin(u). The gap to the limit remains on fast sines: 0.45 at ω = 2, where
+0.04 is possible.
+
 **[All the figures and animations, explained one by one](figures/README.md)**
 
 ## Usage
@@ -103,7 +112,7 @@ pip install -r requirements.txt
 
 python -m pytest tests         # unit tests
 python run_all.py --quick      # reduced version, less than 2 minutes
-python run_all.py              # full version, about 25 minutes on 4 cores
+python run_all.py              # full version, about 35 minutes on 4 cores
 python run_all.py --only e2    # one experiment
 python run_all.py --gallery    # colour figures and animations only
 python -m src.extension        # figures, table and numbers of the extension
@@ -133,6 +142,7 @@ to `report/`. The black and white figures of the printed report are written to
 | `e9` | From which frequency does a random SAS stop learning sin(ωu)? |
 | `e10` | What is the effect of the split between the two matrices of p? |
 | `e11` | How does the error depend on the number of training steps? |
+| `e12` | Is it enough to tune the scales of the random matrices? |
 
 ## Protocol
 
@@ -149,9 +159,10 @@ to `report/`. The black and white figures of the printed report are written to
 
 ```
 src/            reservoirs, targets, ridge regression, statistics, theory, figures
-experiments/    one file per experiment, e0 to e11
+experiments/    one file per experiment, e0 to e12
 tests/          unit tests
-docs/           web page: the model (core.js), the 3D scene (scene.js) and the interface (app.js)
+docs/           web page: the model (core.js), the 3D scene (scene.js), the interface (app.js),
+                the four designs (theme.js) and the guide (guide.html)
 results/        CSV files of the full run
 figures/        all figures and animations, with explanations
 report/         seminar report, extension (PDF and LaTeX), generated tables
