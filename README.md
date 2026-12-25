@@ -7,9 +7,13 @@ Seminar project (2026–2027) on L. Grigoryeva and J.-P. Ortega,
 readouts using non-homogeneous state-affine systems*
 ([JMLR 19, 2018](https://jmlr.org/papers/v19/18-020.html)).
 
+- **Play with it**: [aymenblk04.github.io/reservoir-universality](https://aymenblk04.github.io/reservoir-universality/),
+  a reservoir that learns in the browser.
 - **Report**: [`report/report.pdf`](report/report.pdf), notes on the paper with
   complete proofs.
 - **Code**: the simulations of Appendix A.
+
+[![The interactive page](docs/preview.png)](https://aymenblk04.github.io/reservoir-universality/)
 
 ## The question
 
@@ -38,7 +42,7 @@ The reference is a random linear reservoir, $x_t = A x_{t-1} + c z_t$.
 ![A reservoir at work](figures/animations/reservoir_at_work.gif)
 
 *A trained SAS on a test series: the input (top), some of the neurons (middle),
-the prediction in blue on the true value in grey (bottom).*
+the prediction in pink on the true value in grey (bottom).*
 
 ## Results
 
@@ -103,11 +107,15 @@ python run_all.py              # full version, about 25 minutes on 4 cores
 python run_all.py --only e2    # one experiment
 python run_all.py --gallery    # colour figures and animations only
 python -m src.extension        # figures, table and numbers of the extension
+python -m src.site             # data of the web page
+python -m http.server -d docs  # the web page, on http://localhost:8000
+node --test tests/test_site_core.js             # the web page against the Python results
 ```
 
 Tested with Python 3.10. Every draw has an explicit seed. The CSV files of the
 full run are in `results/`; the figures are written to `figures/` and the tables
-to `report/`.
+to `report/`. The black and white figures of the printed report are written to
+`figures/print/`, which is not versioned.
 
 ## Experiments
 
@@ -143,6 +151,7 @@ to `report/`.
 src/            reservoirs, targets, ridge regression, statistics, theory, figures
 experiments/    one file per experiment, e0 to e11
 tests/          unit tests
+docs/           web page: the model in JavaScript (core.js) and the interface
 results/        CSV files of the full run
 figures/        all figures and animations, with explanations
 report/         seminar report, extension (PDF and LaTeX), generated tables
