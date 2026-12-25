@@ -22,6 +22,9 @@ def main(cfg=FULL):
     out = dict(size={k: {m: curve(Ns, gm(cfg, read(cfg, f), "N", Ns, target=t, model=c)) for m, c in (("sas", "sas_d1"), ("linear", "lin"))} for k, f, t in SIZE},
                frequency={m: curve(W, gm(cfg, d, "omega", W, model=c)) for m, c in (("sas", "sas_d1"), ("linear", "lin"))},
                limit=dict(sas=[[round(w, 2), float(f"{sin_bound_degree(w, 2):.4g}")] for w in grid], linear=[[round(w, 2), float(f"{sin_bound_linear(w):.4g}")] for w in grid]))
+    e12 = read(cfg, "e12_scales.csv")
+    e12 = e12[e12.target.str.startswith("SINW")].assign(omega=lambda t: t.target.str[5:].astype(float))
+    out["scales"] = {k: curve(W, gm(cfg, e12, "omega", W, model=m)) for k, m in (("random", "default"), ("tuned", "scales"))}
     (Path(__file__).resolve().parents[1] / "docs" / "results.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")
 
 

@@ -128,3 +128,12 @@
 
 - **How to read it**: the size of the reservoir is fixed, the number of inputs grows.
 - **Result**: the error goes from 0.09 with one input to 0.74 with twenty.
+
+### 11. Is it enough to tune the scales? (E12)
+
+![Five scales](explained/11_five_scales.png)
+
+- **How to read it**: the directions of the random matrices never change. Orange: the sizes of A₀ and A₁ (their sum stays below 0.95) and of the three input vectors are chosen on the validation series, separately for each draw and each target. Grey: the sizes used everywhere else.
+- **Result**: the error decreases on the eight targets and for each of the 20 draws. It is divided by 3.2 on NARMA10, which becomes learned with 160 neurons, as does sin(u).
+- **What the search chooses**: the faster the sine, the smaller A₀ and the larger A₁. A fast sine needs products of inputs more than a long memory.
+- **Limit**: from ω = 1.5, the error stays far above the smallest possible one. Five numbers do not correct the directions, or the finite size (N = 160 only).

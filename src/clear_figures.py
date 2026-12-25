@@ -271,4 +271,23 @@ def fig_dimension(cfg):
     save(cfg, fig, "10_input_dimension")
 
 
-FIGURES = (fig_overview, fig_error_vs_N, fig_predictions, fig_threshold, fig_echo_state, fig_frequency, fig_draw, fig_sample_size, fig_least_squares, fig_dimension)
+def fig_scales(cfg):
+    d = read(cfg, "e12_scales.csv")
+    W = [w for w in cfg["e9_omega"] if f"SINW_{w:g}" in set(d.target)]
+    s = d[d.target.str.startswith("SINW")].assign(omega=lambda t: t.target.str[5:].astype(float))
+    x = np.linspace(min(W), max(W) + 1e-9, 120)
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(12, 5.4), sharey=True, gridspec_kw=dict(width_ratios=[2.2, 1]))
+    for m, c, lab in (("default", MUTED, "random, default scales"), ("scales", EMBER, "random, five scales tuned")):
+        curve(ax, W, *gm(cfg, s, "omega", W, model=m), c, lab, m == "default")
+        e, lo, hi = np.array([[v[0] for v in gm(cfg, d, "N", [cfg["e12_N"]], target=t, model=m)] for t in ("GARCH", "NARMA10") if t in set(d.target)]).T
+        k = np.arange(len(e)) + (0.12 if m == "scales" else -0.12)
+        bx.errorbar(k, e, [e - lo, hi - e], fmt="o", ms=9, color=c, mfc=BG if m == "default" else c, mew=1.8, lw=2)
+    ax.plot(x, [sin_bound_degree(w, 2) for w in x], color=INK, ls="--", lw=1.8, label="smallest possible error")
+    error_axis(ax, 0.001, words=False); error_axis(bx, 0.001, bottom=True); ax.set_xlabel("frequency \u03c9 of the target sin(\u03c9u)"); ax.set_ylabel("test error"); ax.legend(loc="lower right", bbox_to_anchor=(1, 0.02))
+    bx.set_xticks(range(len(e)), ["GARCH", "NARMA10"][:len(e)]); bx.set_xlim(-0.6, len(e) - 0.4); bx.grid(axis="x", visible=False); bx.tick_params(axis="x", colors=INK)
+    header(fig, "Tuning five scales always helps, but does not reach the limit",
+           f"The directions of the random matrices are kept, only their five sizes are chosen on a validation series. N = {cfg['e12_N']}, average over {cfg['R']} draws, bands: 95% bootstrap intervals.", 130, 0.84)
+    save(cfg, fig, "11_five_scales")
+
+
+FIGURES = (fig_overview, fig_error_vs_N, fig_predictions, fig_threshold, fig_echo_state, fig_frequency, fig_draw, fig_sample_size, fig_least_squares, fig_dimension, fig_scales)
