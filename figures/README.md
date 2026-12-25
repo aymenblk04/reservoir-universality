@@ -2,7 +2,6 @@
 
 1. [Animations](#animations)
 2. [Figures explained](#figures-explained)
-3. [Figures of the report and other checks](#figures-of-the-report-and-other-checks)
 
 **Vocabulary**
 
@@ -21,7 +20,7 @@
 
 - **Top**: the input, a random number at each step.
 - **Middle**: 24 of the 640 neurons, one per row. They react to the input and keep a trace of the past. They are never trained.
-- **Bottom**: the output, a weighted sum of the neurons (blue), on the true value (grey). These weights are the only trained part.
+- **Bottom**: the output, a weighted sum of the neurons (pink), on the true value (grey). These weights are the only trained part.
 
 ### The initial state is forgotten
 
@@ -35,15 +34,15 @@
 
 ![More neurons](animations/more_neurons.gif)
 
-- **Left**: predictions of a random SAS (blue) and true values (grey), as N goes from 5 to 640.
-- **Right**: the test error for each N. The green zone means *learned*.
+- **Left**: predictions of a random SAS (pink) and true values (grey), as N goes from 5 to 640.
+- **Right**: the test error for each N. The blue zone means *learned*.
 - **Result**: the predictions of GARCH and NARMA10 become accurate. That of sin(3u) stays flat.
 
 ### Faster and faster oscillations
 
 ![Frequency](animations/frequency.gif)
 
-- **Left**: the target sin(ω u) against u (black), and the predictions of one SAS (blue).
+- **Left**: the target sin(ω u) against u (dark blue), and the predictions of one SAS (pink).
 - **Right**: the test error for each frequency ω.
 - **Result**: at ω = 1 the points follow the curve. At ω = 3 the SAS answers almost 0 everywhere.
 
@@ -53,14 +52,14 @@
 
 ![Overview](explained/01_overview.png)
 
-- **How to read it**: one row per target. The further left, the better. Blue: SAS; orange: linear reservoir.
+- **How to read it**: one row per target. The further left, the better. Pink: SAS; brown: linear reservoir.
 - **Result**: with 640 neurons, the SAS learns three targets out of five, and the linear reservoir none.
 
 ### 2. Error against the size of the reservoir
 
 ![Error against size](explained/02_error_against_size.png)
 
-- **How to read it**: a curve that enters the green zone means that the target is learned from this N on.
+- **How to read it**: a curve that enters the blue zone means that the target is learned from this N on.
 - **GARCH**: the linear reservoir stays at 1. The target depends on the squared input, which is uncorrelated with the input (Proposition B.1).
 - **NARMA10**: the linear reservoir is better for small N, then stops at 0.14, while the SAS keeps improving.
 - **sin(3u)**: nothing works, whatever N. Figure 6 explains why.
@@ -79,7 +78,7 @@
 ![Threshold](explained/04_threshold.png)
 
 - **Left and middle**: the next output in the two models. With the threshold on the input, a tiny change of the input around 0 moves the output by 1.3.
-- **Right**: the SAS learns the model without a jump (green), not the other one (blue).
+- **Right**: the SAS learns the model without a jump (blue), not the other one (pink).
 - **Caution**: the jump forbids a *uniform* approximation, but it does not explain the whole error, which also comes from the low degree and from the random draw.
 
 ### 5. Echo state property
@@ -120,7 +119,7 @@
 
 ![Least squares](explained/09_least_squares.png)
 
-- **How to read it**: same reservoirs, with a penalty chosen on the validation series (blue) or almost none (orange).
+- **How to read it**: same reservoirs, with a penalty chosen on the validation series (pink) or almost none (brown).
 - **Result**: without a penalty, the error rises from 0.06 to 0.5 when there are as many neurons as training steps. With it, the error keeps decreasing.
 
 ### 10. Several inputs
@@ -129,71 +128,3 @@
 
 - **How to read it**: the size of the reservoir is fixed, the number of inputs grows.
 - **Result**: the error goes from 0.09 with one input to 0.74 with twenty.
-
-## Figures of the report and other checks
-
-All figures of the full run (20 random reservoirs per configuration, 10 for E5).
-Each one is also available as a PDF with the same name. The thin dotted lines are
-95% bootstrap intervals.
-
-### Figures of the report
-
-![fig_regimes](fig_regimes.png)
-
-E2. Test error against N on GARCH, NARMA10 and sin(3u), for the SAS (filled) and the linear reservoir (open).
-
-![fig_threshold](fig_threshold.png)
-
-E3. Test error of the SAS against N, threshold on the input against threshold on the state.
-
-### Universality and its limits
-
-![e2_all_targets](extra/e2_all_targets.png)
-
-E2. The six targets, SAS against linear reservoir. On AR(1), which is linear, the linear reservoir is far better.
-
-![fig1_universality](fig1_universality.png)
-
-E2 and E3. SAS against linear reservoir at N = 160.
-
-![fig2_limits](fig2_limits.png)
-
-E3. (a) Threshold on the input or on the state. (b) Long memory (ARFIMA, d = 0.4) against AR(1).
-
-![e3_other_targets](extra/e3_other_targets.png)
-
-E3. Sign of the previous input, and ARFIMA with d = 0.1 and d = 0.25.
-
-### Role of the random draw and of the degree
-
-![e2_degree_and_control](extra/e2_degree_and_control.png)
-
-E2. Structured draw against a naive Gaussian draw, and SAS of degree 1, 2 and 3. The way the matrices are drawn matters: with the naive draw, NARMA10 is not learned.
-
-![fig_degree](fig_degree.png)
-
-E6. Threshold on the input: test error of the SAS at N = 640 against k, the largest degree of p and q, with the lower bound of Appendix B.4.
-
-![fig_cond](fig_cond.png)
-
-E6. Error restricted to the times where the input is close to the threshold (absolute value below 0.05).
-
-### Input dimension and least squares
-
-![fig3_dimension_and_cost](fig3_dimension_and_cost.png)
-
-E4 and E5. (a) Error at N = 200 against the input dimension n. (b) Error against N / T, with the ridge penalty optimised or fixed at 1e-10. (c) Time to solve the least squares; it depends on the machine.
-
-![e4_nstar_e5_train_test](extra/e4_nstar_e5_train_test.png)
-
-E4 and E5. (a) Smallest N with an error of at most 0.1, against n; a triangle means that it is not reached. (b) Training and test errors.
-
-### Exact properties
-
-![e0_esp](extra/e0_esp.png)
-
-E0. Distance between two trajectories with the same input and different initial states. The dashed lines are the reference rate rho^t, and the dotted lines the 95% range over the draws.
-
-![e1_prod](extra/e1_prod.png)
-
-E1. Product of two successive inputs: a SAS with N = 2 is exact, a linear reservoir never learns it.

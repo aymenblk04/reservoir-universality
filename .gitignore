@@ -6,3 +6,5 @@ __pycache__/
 results/quick/
 figures/quick/
 report/quick/
+# black and white figures for the printed report (run_all.py)
+figures/print/

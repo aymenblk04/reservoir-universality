@@ -2,6 +2,7 @@
 gives the setting, every curve is named. The figures of the report are in report.py. Numbers come from results/*.csv;
 the prediction plots retrain the reservoirs on the series of the experiments (same seeds)."""
 import textwrap
+from pathlib import Path
 
 import matplotlib
 import numpy as np
@@ -9,6 +10,7 @@ import pandas as pd
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 from . import stats as S
@@ -16,13 +18,15 @@ from .runner import make_data, make_reservoir, paths, seed_of
 from .theory import sin_bound_degree, sin_bound_linear
 from .train import LAMBDAS, add_bias, ridge_path, ridge_solve
 
-BLUE, ORANGE, AQUA, INK, MUTED, GRID, BAND = "#257de0", "#f47230", "#00b894", "#191919", "#666666", "#e6e6e6", "#eaf3ea"
-RAMP = ["#84b9f3", "#338ced", "#1757ac"]  # ordered values of N, small to large
+PINK, OCHRE, BLUE, INK, MUTED, GRID, BAND = "#b5126f", "#a86400", "#1f6a96", "#14304a", "#4a6075", "#dfe9ef", "#dcedf5"  # colours of the web page (docs/style.css)
+RAMP = ["#e58abb", "#cb3f8d", "#7d0a4b"]  # ordered values of N, small to large
 E2_TARGETS = ["SIN", "NARMA10", "GARCH", "BILIN", "SETAR_STATE", "AR1"]  # order used to draw the series of E2
-STYLE = {"font.family": "DejaVu Sans", "font.size": 11, "axes.labelsize": 11, "axes.titlesize": 12, "axes.titleweight": "bold",
-         "axes.titlelocation": "left", "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#999999",
+for f in ("Regular", "Bold"):  # Alegreya Sans with lining figures, see fonts/LICENSE
+    font_manager.fontManager.addfont(Path(__file__).parent / "fonts" / f"ReservoirSans-{f}.ttf")
+STYLE = {"font.family": ["Reservoir Sans", "DejaVu Sans"], "font.size": 12, "axes.labelsize": 12, "axes.titlesize": 13, "axes.titleweight": "bold",
+         "axes.titlelocation": "left", "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": INK,
          "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK, "axes.grid": True,
-         "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True, "legend.frameon": False, "figure.facecolor": "white"}
+         "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True, "legend.frameon": False, "figure.facecolor": "#f7fbfd", "axes.facecolor": "#f7fbfd"}
 
 
 def num(v, _=None):
@@ -32,8 +36,8 @@ def num(v, _=None):
 def header(fig, title, sub, width=105, top=0.80):
     """Title and subtitle at a fixed distance from the top edge; the axes start below `top`."""
     h = fig.get_figheight()
-    fig.text(0.012, 1 - 0.14 / h, title, fontsize=15, weight="bold", va="top")
-    fig.text(0.012, 1 - 0.50 / h, "\n".join(textwrap.wrap(sub, width)), fontsize=11, color=MUTED, va="top", linespacing=1.4)
+    fig.text(0.012, 1 - 0.14 / h, title, fontsize=18, weight="bold", va="top")
+    fig.text(0.012, 1 - 0.50 / h, "\n".join(textwrap.wrap(sub, width)), fontsize=12.5, color=MUTED, va="top", linespacing=1.4)
     fig.tight_layout(rect=(0, 0, 1, top))
 
 
@@ -43,14 +47,14 @@ def curve(ax, x, y, lo, hi, color, label=None, hollow=False, ls="-"):
 
 
 def error_axis(ax, lo=0.004, hi=2.4, words=True, bottom=False, left=False):
-    """Log scale, green band where the target is learned, dashed line at 1. bottom / left: where to write 'learned'."""
+    """Log scale, blue band where the target is learned, dashed line at 1. bottom / left: where to write 'learned'."""
     ax.set_yscale("log"); ax.set_ylim(lo, hi)
     ax.yaxis.set_major_locator(FixedLocator([v for v in (0.001, 0.01, 0.05, 0.1, 1) if v >= lo])); ax.yaxis.set_minor_locator(NullLocator())
     ax.yaxis.set_major_formatter(FuncFormatter(num))
     ax.axhspan(lo, 0.05, color=BAND, zorder=0, lw=0); ax.axhline(1, color=MUTED, lw=1, ls=(0, (4, 3)), zorder=1)
     if words:
         ax.text(0.02 if left else 0.98, lo * 1.08 if bottom else 0.045, "learned: error below 0.05", transform=ax.get_yaxis_transform(),
-                ha="left" if left else "right", va="bottom" if bottom else "top", fontsize=9.5, color="#3c6e3c")
+                ha="left" if left else "right", va="bottom" if bottom else "top", fontsize=9.5, color="#1f6a96")
         ax.text(0.98, 1.25, "no better than a constant", transform=ax.get_yaxis_transform(), ha="right", va="bottom", fontsize=9.5, color=MUTED)
 
 
@@ -100,9 +104,9 @@ def fig_overview(cfg):
     fig, ax = plt.subplots(figsize=(10, 5.4))
     for i, (df, t, _) in enumerate(rows):
         s, l = (gm(cfg, df, "N", [N], target=t, model=m)[0][0] for m in ("sas_d1", "lin"))
-        ax.plot([s, l], [i, i], color="#cccccc", lw=2.5, zorder=1)
-        ax.scatter(l, i, s=120, fc="white", ec=ORANGE, lw=2.2, zorder=3, label="linear reservoir" if i == 0 else None)
-        ax.scatter(s, i, s=60 if abs(np.log(s / l)) < 0.05 else 120, color=BLUE, zorder=4, label="random SAS" if i == 0 else None)
+        ax.plot([s, l], [i, i], color="#bfd0db", lw=2.5, zorder=1)
+        ax.scatter(l, i, s=120, fc="white", ec=OCHRE, lw=2.2, zorder=3, label="linear reservoir" if i == 0 else None)
+        ax.scatter(s, i, s=60 if abs(np.log(s / l)) < 0.05 else 120, color=PINK, zorder=4, label="random SAS" if i == 0 else None)
         ax.annotate(f"{s:.2g}" if s < 0.95 else "1.0", (s, i), xytext=(0, 11), textcoords="offset points", ha="center", fontsize=10, bbox=dict(fc="white", ec="none", pad=0.8) if s > 0.95 else None)
         if abs(np.log(s / l)) > 0.05:
             ax.annotate(f"{l:.2g}" if l < 0.95 else "1.0", (l, i), xytext=(0, 11), textcoords="offset points", ha="center", fontsize=10, bbox=dict(fc="white", ec="none", pad=0.8) if l > 0.95 else None)
@@ -111,7 +115,7 @@ def fig_overview(cfg):
     ax.xaxis.set_major_locator(FixedLocator([0.01, 0.05, 0.1, 1])); ax.xaxis.set_minor_locator(NullLocator()); ax.xaxis.set_major_formatter(FuncFormatter(num))
     ax.set_yticks(range(len(rows)), [r[2] for r in rows]); ax.tick_params(axis="y", colors=INK, length=0); ax.grid(axis="y", visible=False)
     ax.set_xlabel("test error (0: perfect, 1: no better than a constant)")
-    ax.text(0.0053, len(rows) - 0.56, "learned: error below 0.05", fontsize=9.5, color="#3c6e3c", va="bottom")
+    ax.text(0.0053, len(rows) - 0.56, "learned: error below 0.05", fontsize=9.5, color="#1f6a96", va="bottom")
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, borderaxespad=0.1, handletextpad=0.3)
     header(fig, "A random SAS learns three of the five targets, the linear reservoir none",
            f"Test error with N = {N} neurons, average over {cfg['R']} random reservoirs. Only the output layer is trained.")
@@ -122,8 +126,8 @@ def fig_error_vs_N(cfg):
     e2, Ns = read(cfg, "e2_universality.csv"), cfg["Ns"]
     fig, axs = plt.subplots(1, 3, figsize=(13, 5), sharey=True)
     for i, (ax, t, tt) in enumerate(zip(axs, ["GARCH", "NARMA10", "SIN"], ["GARCH: learned from N = 40", "NARMA10: learned from N = 320", "sin(3u): never learned"])):
-        curve(ax, Ns, *gm(cfg, e2, "N", Ns, target=t, model="lin"), ORANGE, "linear reservoir", True)
-        curve(ax, Ns, *gm(cfg, e2, "N", Ns, target=t, model="sas_d1"), BLUE, "random SAS")
+        curve(ax, Ns, *gm(cfg, e2, "N", Ns, target=t, model="lin"), OCHRE, "linear reservoir", True)
+        curve(ax, Ns, *gm(cfg, e2, "N", Ns, target=t, model="sas_d1"), PINK, "random SAS")
         error_axis(ax, words=i == 0); log_x(ax, [5, 20, 80, 320], "number of neurons N"); ax.set_title(tt, fontsize=11.5)
     axs[0].set_ylabel("test error"); axs[0].legend(loc="lower left", bbox_to_anchor=(0, 0.06))
     axs[2].text(0.5, 0.60, "the two curves coincide", transform=axs[2].transAxes, ha="center", color=MUTED)
@@ -138,8 +142,8 @@ def fig_predictions(cfg, n=90):
     for ax, t, tt in zip(axs, ["GARCH", "NARMA10", "SIN"], ["GARCH", "NARMA10", "sin(3u)"]):
         y, sas, es = e2_prediction(cfg, t, "sas_d1", N, data)
         _, lin, el = e2_prediction(cfg, t, "lin", N, data)
-        ax.plot(y[:n], color="#b0b0b0", lw=5, solid_capstyle="round", label="true value")
-        ax.plot(lin[:n], color=ORANGE, lw=1.8, ls=(0, (4, 1.5)), label="linear reservoir"); ax.plot(sas[:n], color=BLUE, lw=1.8, label="random SAS")
+        ax.plot(y[:n], color="#8fa9ba", lw=5, solid_capstyle="round", label="true value")
+        ax.plot(lin[:n], color=OCHRE, lw=1.8, ls=(0, (4, 1.5)), label="linear reservoir"); ax.plot(sas[:n], color=PINK, lw=1.8, label="random SAS")
         ax.set_title(f"{tt}     error: SAS {es:.2g}, linear {el:.2g}", fontsize=11.5); ax.set_ylabel("output"); ax.set_xlim(0, n - 1)
     axs[0].legend(loc="lower right", ncol=3, bbox_to_anchor=(1, 1.0), borderaxespad=0.1); axs[-1].set_xlabel("time step of the test series")
     header(fig, "What the predictions look like",
@@ -151,15 +155,15 @@ def fig_threshold(cfg):
     e3, Ns = read(cfg, "e3_limits.csv"), cfg["Ns"]
     fig, axs = plt.subplots(1, 3, figsize=(13.5, 5), width_ratios=[1, 1, 1.35])
     v = np.linspace(-1, 1, 401)
-    axs[0].plot(v, np.where(v > 0, 0.8, -0.5) * v, color=AQUA, lw=2.5); axs[0].set_title("Threshold on the state: no jump", fontsize=11.5)
+    axs[0].plot(v, np.where(v > 0, 0.8, -0.5) * v, color=BLUE, lw=2.5); axs[0].set_title("Threshold on the state: no jump", fontsize=11.5)
     axs[0].set_xlabel("previous output"); axs[0].set_ylabel("next output (input = 0)"); axs[0].set_ylim(-1, 1)
     neg, pos = v[v <= 0], v[v > 0]
-    axs[1].plot(neg, -0.5 + neg, color=BLUE, lw=2.5); axs[1].plot(pos, 0.8 + pos, color=BLUE, lw=2.5)
-    axs[1].plot(0, -0.5, "o", color=BLUE, ms=8); axs[1].plot(0, 0.8, "o", mfc="white", mec=BLUE, mew=2, ms=8)
+    axs[1].plot(neg, -0.5 + neg, color=PINK, lw=2.5); axs[1].plot(pos, 0.8 + pos, color=PINK, lw=2.5)
+    axs[1].plot(0, -0.5, "o", color=PINK, ms=8); axs[1].plot(0, 0.8, "o", mfc="white", mec=PINK, mew=2, ms=8)
     axs[1].annotate("", (0, 0.7), (0, -0.4), arrowprops=dict(arrowstyle="<->", color=MUTED)); axs[1].text(0.06, 0.1, "jump of 1.3", color=MUTED)
     axs[1].set_title("Threshold on the input: a jump", fontsize=11.5); axs[1].set_xlabel("input"); axs[1].set_ylabel("next output (previous output = 1)")
-    curve(axs[2], Ns, *gm(cfg, e3, "N", Ns, target="SETAR_INPUT", model="sas_d1"), BLUE, "threshold on the input")
-    curve(axs[2], Ns, *gm(cfg, e3, "N", Ns, target="SETAR_STATE", model="sas_d1"), AQUA, "threshold on the state", True)
+    curve(axs[2], Ns, *gm(cfg, e3, "N", Ns, target="SETAR_INPUT", model="sas_d1"), PINK, "threshold on the input")
+    curve(axs[2], Ns, *gm(cfg, e3, "N", Ns, target="SETAR_STATE", model="sas_d1"), BLUE, "threshold on the state", True)
     error_axis(axs[2], 0.012, bottom=True); log_x(axs[2], [5, 20, 80, 320], "number of neurons N"); axs[2].set_ylabel("test error of the random SAS")
     axs[2].legend(loc="lower left", bbox_to_anchor=(0, 0.07)); axs[2].set_title("Only the first one is learned", fontsize=11.5)
     header(fig, "A jump in the input breaks fading memory, and the error stays high",
@@ -172,7 +176,7 @@ def fig_echo_state(cfg):
     e0 = read(cfg, "e0_esp.csv")
     fig, axs = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
     for ax, a, b, tt in [(axs[0], "lin_rho0.8", "lin_rho1.05", "Linear reservoir"), (axs[1], "sas_rho0.9", "sas_rho1.1", "Random SAS (Gaussian draw)")]:
-        for mod, col, ls in [(b, ORANGE, "-"), (a, BLUE, "-")]:
+        for mod, col, ls in [(b, OCHRE, "-"), (a, PINK, "-")]:
             P = e0[(e0.model == mod) & (e0.t <= 100)].pivot(index="draw", columns="t", values="dist").clip(lower=1e-17)
             ax.fill_between(P.columns, P.quantile(0.025), P.quantile(0.975), color=col, alpha=0.18, lw=0)
             ax.plot(P.columns, P.median(), ls, color=col, lw=2.2, label=f"bound on the gain: {mod.split('rho')[1]}")
@@ -191,7 +195,7 @@ def fig_frequency(cfg):
     e9 = e9[e9.N == N].assign(omega=e9.target.map(names))
     g = np.linspace(W[0], W[-1], 120)
     fig, axs = plt.subplots(1, 3, figsize=(13.5, 5.2), sharey=True)
-    for i, (ax, m, col, tt, b) in enumerate(zip(axs, ["lin", "sas_d1", "sas_p4q5"], [ORANGE, BLUE, AQUA], ["Linear reservoir", "Random SAS, degrees (1, 2)", "Random SAS, degrees (4, 5)"],
+    for i, (ax, m, col, tt, b) in enumerate(zip(axs, ["lin", "sas_d1", "sas_p4q5"], [OCHRE, PINK, BLUE], ["Linear reservoir", "Random SAS, degrees (1, 2)", "Random SAS, degrees (4, 5)"],
                                                 [sin_bound_linear, lambda w: sin_bound_degree(w, 2), lambda w: sin_bound_degree(w, 5)])):
         curve(ax, W, *gm(cfg, e9, "omega", W, model=m), col, "random reservoir", m == "lin")
         if b(W[-1]) > 0.0003:
@@ -243,8 +247,8 @@ def fig_sample_size(cfg):
 def fig_least_squares(cfg):
     e5, Ns, T = read(cfg, "e5_least_squares.csv"), cfg["e5_N"], cfg["e5_T"]
     fig, ax = plt.subplots(figsize=(10, 5.4))
-    curve(ax, Ns, *gm(cfg, e5, "N", Ns, model="sas_d1_lam1e-10"), ORANGE, "almost no penalty (λ = 1e-10)", True)
-    curve(ax, Ns, *gm(cfg, e5, "N", Ns, model="sas_d1"), BLUE, "penalty chosen on the validation series")
+    curve(ax, Ns, *gm(cfg, e5, "N", Ns, model="sas_d1_lam1e-10"), OCHRE, "almost no penalty (λ = 1e-10)", True)
+    curve(ax, Ns, *gm(cfg, e5, "N", Ns, model="sas_d1"), PINK, "penalty chosen on the validation series")
     error_axis(ax, 0.02, left=True); log_x(ax, [10, 50, 200, 500, 1000, 2000], "number of neurons N"); ax.set_ylabel("test error")
     ax.axvline(T, color=MUTED, lw=1, ls=":"); ax.annotate(f"N = T = {T}", (T, 0.022), xytext=(-5, 0), textcoords="offset points", ha="right", fontsize=9.5, color=MUTED)
     ax.legend(loc="upper left", bbox_to_anchor=(0.12, 0.76))
@@ -257,7 +261,7 @@ def fig_dimension(cfg):
     e4, ns, N = read(cfg, "e4_input_dim.csv"), cfg["e4_n"], cfg["e4_Nref"]
     fig, ax = plt.subplots(figsize=(10, 5.2))
     y, lo, hi = gm(cfg, e4[e4.N == N], "n", ns)
-    curve(ax, range(len(ns)), y, lo, hi, BLUE); error_axis(ax, 0.03); ax.set_xticks(range(len(ns)), ns)
+    curve(ax, range(len(ns)), y, lo, hi, PINK); error_axis(ax, 0.03); ax.set_xticks(range(len(ns)), ns)
     for i, v in enumerate(y):
         ax.annotate(f"{v:.2f}", (i, v), xytext=(0, -20), textcoords="offset points", ha="center")
     ax.set_xlabel("number of inputs n"); ax.set_ylabel("test error of the random SAS")

@@ -1,10 +1,10 @@
-"""Figures (PDF, style of the report), table and numbers of report/extension.tex (E9 to E11), read from results/*.csv.
+"""Figures (PDF), table and numbers of report/extension.tex (E9 to E11), read from results/*.csv.
 Redraw with `python -m src.extension`."""
 import numpy as np
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
-from .clear_figures import gm, read
-from .plotstyle import BLACK, GREY, plot_with_ci, plt, save
+from .clear_figures import INK, OCHRE, MUTED, RAMP, PINK, gm, read
+from .plotstyle import plot_with_ci, plt, save
 from .runner import paths
 from .theory import sin_bound_degree, sin_bound_linear
 
@@ -21,7 +21,7 @@ def fmt(v):
 def _axes(ax, first, lo):
     ax.set_yscale("log"); ax.set_ylim(lo, 2)
     ax.yaxis.set_major_locator(FixedLocator([v for v in (1e-3, 1e-2, 1e-1, 1) if v >= lo])); ax.yaxis.set_minor_locator(NullLocator())
-    ax.axhline(0.05, color=GREY, ls=(0, (1.5, 2.5)), lw=0.7, zorder=0)
+    ax.axhline(0.05, color=MUTED, ls=(0, (1.5, 2.5)), lw=0.7, zorder=0)
     if first:
         ax.set_ylabel("test NMSE")
 
@@ -37,16 +37,16 @@ def fig_frequency(cfg):
     fig, axs = plt.subplots(1, 3, figsize=(6.3, 2.0), sharey=True)
     for i, (ax, m, t, b) in enumerate(zip(axs, ["lin", "sas_d1", "sas_p4q5"], ["linear", "SAS, degrees (1, 2)", "SAS, degrees (4, 5)"],
                                           [sin_bound_linear, lambda w: sin_bound_degree(w, 2), lambda w: sin_bound_degree(w, 5)])):
-        plot_with_ci(ax, W, *gm(cfg, d, "omega", W, model=m), color=GREY if m == "lin" else BLACK, hollow=m == "lin")
-        ax.plot(g, [max(b(w), 1e-12) for w in g], "--", color=BLACK, lw=0.9)
+        plot_with_ci(ax, W, *gm(cfg, d, "omega", W, model=m), color=OCHRE if m == "lin" else PINK, hollow=m == "lin")
+        ax.plot(g, [max(b(w), 1e-12) for w in g], "--", color=INK, lw=0.9)
         _axes(ax, i == 0, 5e-4); ax.set_xlabel(r"$\omega$"); ax.set_title(t, fontsize=9, loc="left"); ax.set_xticks([1, 2, 3])
-    save(fig, paths(cfg)["figures"] / "fig_ext_frequency.pdf")
+    save(fig, paths(cfg)["report"] / "fig_ext_frequency.pdf")
 
 
 def _panels(cfg, df, by, xs, names, Ns, xlabel, lo, name, log, size):
     fig, axs = plt.subplots(1, len(names), figsize=size, sharey=True)
     for i, (ax, t) in enumerate(zip(axs, names)):
-        for N, c, h in zip(Ns, (GREY, BLACK), (True, False)):
+        for N, c, h in zip(Ns, (RAMP[0], RAMP[2]), (True, False)):
             plot_with_ci(ax, xs, *gm(cfg, df, by, xs, target=t, N=N), color=c, hollow=h, ms=3.5)
         _axes(ax, i == 0, lo); ax.set_title(NAMES[t], fontsize=8, loc="left"); ax.set_xlabel(xlabel)
         if log:
@@ -54,7 +54,7 @@ def _panels(cfg, df, by, xs, names, Ns, xlabel, lo, name, log, size):
             ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.0f}"))
         else:
             ax.set_xticks([0, 0.5, 0.95], ["0", "0.5", "0.95"])
-    save(fig, paths(cfg)["figures"] / f"{name}.pdf")
+    save(fig, paths(cfg)["report"] / f"{name}.pdf")
 
 
 def fig_split(cfg):

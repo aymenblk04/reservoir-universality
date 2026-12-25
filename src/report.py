@@ -50,7 +50,7 @@ def fig1(cfg):
                        for c, h, l in [(BLACK, False, "SAS"), (GREY, True, "linear")]],
               loc="center left", bbox_to_anchor=(1.02, 0.5), fontsize=9, handletextpad=0.2, borderaxespad=0)
     ax.set_xlim(-0.5, len(cols) - 0.5); ax.set_ylabel("test NMSE")
-    save(fig, paths(cfg)["figures"] / "fig1_universality.pdf")
+    save(fig, paths(cfg)["figures"] / "print" / "fig1_universality.pdf")
 
 
 def fig2(cfg):
@@ -61,7 +61,7 @@ def fig2(cfg):
     pair(axs[1], e3, cfg, Ns, ("ARFIMA_0.4", "sas_d1", "ARFIMA"), ("AR1", "sas_d1", "AR(1)"), 0, 0)
     for ax, l in zip(axs, "ab"):
         panel(ax, l)
-    save(fig, paths(cfg)["figures"] / "fig2_limits.pdf")
+    save(fig, paths(cfg)["figures"] / "print" / "fig2_limits.pdf")
 
 
 def e4_stats(cfg, thr=0.1):
@@ -125,13 +125,13 @@ def fig3(cfg):
     c.set_xlim(right=Nx[-1] * 3)
     for ax, l in zip((a, b, c), "abc"):
         panel(ax, l)
-    save(fig, paths(cfg)["figures"] / "fig3_dimension_and_cost.pdf")
+    save(fig, paths(cfg)["figures"] / "print" / "fig3_dimension_and_cost.pdf")
     return st, slope
 
 
 # ---------------------------------------------------------------- extras
 def extras(cfg):
-    ex = paths(cfg)["figures"] / "extra"
+    ex = paths(cfg)["figures"] / "print"
     e0, e1, e2, e3 = (_read(cfg, f) for f in ("e0_esp.csv", "e1_prod.csv", "e2_universality.csv", "e3_limits.csv"))
     Ns = cfg["Ns"]
     # E0: distance between trajectories (median and 2.5-97.5% over draws), dashed reference rho^t
@@ -339,7 +339,7 @@ def fig_degree(cfg):
               borderaxespad=0.1)
     ax.set_yscale("log"); ax.set_xticks(ks); ax.set_xlabel("k"); ax.set_ylabel("test NMSE")
     ax.set_xlim(1.5, 5.5); ax.margins(y=0.25); ax.set_ylim(top=ax.get_ylim()[1] * 1.8)
-    save(fig, paths(cfg)["figures"] / "fig_degree.pdf")
+    save(fig, paths(cfg)["figures"] / "print" / "fig_degree.pdf")
 
 
 def fig_cond(cfg):
@@ -353,7 +353,7 @@ def fig_cond(cfg):
     ax.legend(handles=hs[::-1], loc="center right", fontsize=8, handlelength=1.5, borderaxespad=0.1)
     logaxes(ax, "N", "conditional NMSE"); ax.set_xticks(Ns); ax.set_xticklabels(map(str, Ns)); ax.minorticks_off()
     ax.set_xlim(Ns[0] * 0.8, Ns[-1] * 1.25)
-    save(fig, paths(cfg)["figures"] / "fig_cond.pdf")
+    save(fig, paths(cfg)["figures"] / "print" / "fig_cond.pdf")
 
 
 def macros_e67(cfg):
@@ -425,7 +425,7 @@ def fig_regimes(cfg):
         ax.yaxis.set_minor_formatter(plt.NullFormatter())
         _thr_line(ax, i == 0)
         ax.set_title(title, fontsize=9, loc="left")
-    save(fig, paths(cfg)["figures"] / "fig_regimes.pdf")
+    save(fig, paths(cfg)["figures"] / "print" / "fig_regimes.pdf")
 
 
 def fig_threshold(cfg):
@@ -436,7 +436,7 @@ def fig_threshold(cfg):
     _curve_panel(ax, e3, cfg, Ns, "SETAR_INPUT", "sas_d1", BLACK, False, "input")
     logaxes(ax); ax.set_xlim(Ns[0], Ns[-1] * 6)
     _thr_line(ax, True)
-    save(fig, paths(cfg)["figures"] / "fig_threshold.pdf")
+    save(fig, paths(cfg)["figures"] / "print" / "fig_threshold.pdf")
 
 
 def macros_e8(cfg):

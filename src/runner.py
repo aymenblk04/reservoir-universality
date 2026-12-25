@@ -22,7 +22,7 @@ def paths(cfg):
     d = {k: ROOT / k / sub for k in ("results", "figures", "report")}
     for p in d.values():
         p.mkdir(parents=True, exist_ok=True)
-    (d["figures"] / "extra").mkdir(exist_ok=True)
+    (d["figures"] / "print").mkdir(exist_ok=True)
     return d
 
 
